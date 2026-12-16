@@ -1,0 +1,182 @@
+/* Couleurs de la maquette, réutilisables partout avec var(--nom) */
+:root {
+  --marine: #0B213E;
+  --marine-fonce: #071A33;
+  --marine-clair: #1C3D68;
+  --jaune: #F4F22A;
+  --creme: #F7F5EE;
+  --gris: #C9CED0;
+  --gris-fonce: #979FA2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  background: var(--creme);
+  color: var(--marine);
+}
+
+a {
+  color: inherit;
+}
+
+/* Centre le contenu et limite sa largeur */
+.conteneur {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* En-tête */
+.entete {
+  background: var(--marine);
+  color: var(--creme);
+}
+
+.entete .conteneur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.menu {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  font-weight: 600;
+}
+
+.menu a {
+  padding: 10px 0;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  color: var(--jaune);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  background: var(--jaune);
+  color: var(--marine);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* Bandeau d'accueil */
+.hero {
+  background: var(--marine);
+  color: var(--creme);
+  padding: 64px 0 120px;
+}
+
+.surtitre {
+  margin: 0;
+  color: var(--jaune);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 16px 0 0;
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 0.9;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+/* Pied de page */
+.pied {
+  overflow: hidden;
+  background: var(--marine-fonce);
+  color: var(--creme);
+}
+
+.colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  padding-top: 64px;
+  padding-bottom: 32px;
+}
+
+.colonnes > div {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pied h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.pied a {
+  text-decoration: none;
+}
+
+.slogan {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.05;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.copyright {
+  color: var(--gris-fonce);
+  font-size: 14px;
+}
+
+.geant {
+  margin-bottom: -0.15em;
+  font-size: clamp(80px, 16vw, 230px);
+  line-height: 0.9;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--marine-clair);
+}
+
+/* Petits écrans : moins de marge, menu aligné à gauche */
+@media (max-width: 700px) {
+  .conteneur {
+    padding: 0 20px;
+  }
+
+  .menu {
+    justify-content: flex-start;
+    gap: 20px;
+  }
+}
