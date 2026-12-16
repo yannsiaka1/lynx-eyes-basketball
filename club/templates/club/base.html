@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Lynx Eyes Basketball{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <a href="{% url 'club:accueil' %}">Lynx Eyes</a>
+  </header>
+
+  <main>
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>Lynx Eyes Basketball · Douala</p>
+  </footer>
+</body>
+</html>
