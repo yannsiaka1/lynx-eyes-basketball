@@ -1,3 +1,18 @@
-ceci est un site web qui a pour vocation de mettre ne avant le club de basket-ball Lynx-Eyes et permettre egalement aux jeunes joeurs desireux de nous rejoindre et d'evoluer et au eventuels partenaires de nous retrouver plus facilement afin d'en apprendre plus sur nous et nous contacter
-la stack du projet est Django 6.1 et Python3.14
-les commandes pour lancer le projet sous Windows: venv, python -m pip install -r requirements.txt, migrate, runserver
+# Lynx Eyes Basketball
+
+Site web du club de basket-ball Lynx Eyes, à Douala. Il met le club en avant et aide les jeunes joueurs et les partenaires à nous découvrir et à nous contacter.
+
+## Stack
+
+- Python 3.14
+- Django 6.1
+
+## Lancer le projet sous Windows
+
+```
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
