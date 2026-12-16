@@ -1,0 +1,43 @@
+{% extends "club/base.html" %}
+
+{% block titre %}Matchs · Lynx Eyes Basketball{% endblock %}
+
+{% block contenu %}
+  <section class="hero">
+    <div class="conteneur">
+      <p class="surtitre">Prochain match</p>
+      {% if prochain %}
+        <h1>Lynx Eyes<br>contre {{ prochain.adversaire }}</h1>
+        <p class="infos">{{ prochain.date_heure|date:"l j F · H\hi" }} · {{ prochain.lieu }}</p>
+      {% else %}
+        <h1>Calendrier<br>à venir</h1>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="calendrier">
+    <div class="conteneur">
+      <h2>Calendrier et résultats</h2>
+      <ul class="liste-matchs">
+        {% for match in matchs %}
+          <li class="ligne-match">
+            <span class="date">{{ match.date_heure|date:"j M" }}</span>
+            <span class="affiche">
+              {{ match.adversaire }}
+              <small>{% if match.domicile %}à domicile{% else %}à l'extérieur{% endif %} · {{ match.lieu }}</small>
+            </span>
+            {% if match.est_joue %}
+              <span class="score">{{ match.score_lynx }} – {{ match.score_adversaire }}</span>
+              <span class="badge {% if match.resultat == 'Victoire' %}badge-victoire{% else %}badge-defaite{% endif %}">{{ match.resultat }}</span>
+            {% else %}
+              <span class="score">{{ match.date_heure|date:"H\hi" }}</span>
+              <span class="badge">À venir</span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="ligne-match">Aucun match pour l'instant.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+{% endblock %}

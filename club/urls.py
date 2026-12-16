@@ -6,4 +6,5 @@ app_name = "club"
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("matchs/", views.matchs, name="matchs"),
 ]
