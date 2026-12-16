@@ -180,3 +180,82 @@ a {
     gap: 20px;
   }
 }
+
+/* Page Matchs */
+.infos {
+  margin: 16px 0 0;
+  color: var(--gris);
+  font-weight: 600;
+}
+
+.calendrier {
+  padding: 64px 0;
+}
+
+.calendrier h2 {
+  margin: 0 0 24px;
+  font-size: 40px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.liste-matchs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ligne-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--gris);
+}
+
+.ligne-match .date {
+  width: 80px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.ligne-match .affiche {
+  flex: 1 1 240px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ligne-match small {
+  display: block;
+  margin-top: 4px;
+  color: var(--gris-fonce);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ligne-match .score {
+  font-size: 24px;
+  font-weight: 900;
+  font-stretch: 62%;
+}
+
+.badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--gris);
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.badge-victoire {
+  background: #1F6B4A;
+  color: var(--creme);
+}
+
+.badge-defaite {
+  background: #C6503B;
+  color: var(--creme);
+}
