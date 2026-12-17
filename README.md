@@ -55,9 +55,40 @@ python manage.py check --deploy
 
 Les photos envoyées depuis l'admin (`media/`) ne sont pas servies par WhiteNoise. Avec `DJANGO_SERVE_MEDIA=1`, Django les sert lui-même, ce qui suffit pour le trafic d'un site de club.
 
-### Sur Railway
+### Sur PythonAnywhere
 
-Le site est hébergé sur Railway, formule gratuite. Le fichier `railway.json` lance `scripts/demarrer.sh`, qui applique les migrations, rassemble les fichiers statiques et démarre le serveur gunicorn.
+Le site est hébergé sur PythonAnywhere, compte gratuit, à l'adresse `<identifiant>.pythonanywhere.com`. Les réglages sont dans un fichier `.env` à la racine du projet : PythonAnywhere ne permet pas de définir des variables d'environnement pour le site, et ce fichier est lu à la fois par le site et par la console. Il n'est jamais versionné.
+
+Première installation :
+
+1. Onglet **Web** : *Add a new web app*, choisir *Manual configuration* et Python 3.13.
+2. Onglet **Consoles** : ouvrir une console *Bash* et lancer :
+
+   ```
+   git clone https://github.com/yannsiaka1/lynx-eyes-basketball.git
+   cd lynx-eyes-basketball
+   sh scripts/pythonanywhere.sh
+   ```
+
+   Le script crée l'environnement Python, le fichier `.env` avec une clé secrète neuve, la base, rassemble les fichiers statiques et écrit le fichier WSGI de l'application web.
+3. Onglet **Web** : dans *Virtualenv*, indiquer le chemin affiché à la fin du script (`/home/<identifiant>/lynx-eyes-basketball/.venv`), activer *Force HTTPS*, puis cliquer sur **Reload**.
+4. Pour l'admin, créer un compte dans la console : `.venv/bin/python manage.py createsuperuser`.
+
+Mise à jour après une fusion dans `main` :
+
+```
+cd ~/lynx-eyes-basketball
+git pull
+sh scripts/pythonanywhere.sh
+```
+
+puis **Reload** dans l'onglet Web.
+
+Le compte gratuit offre une seule application web et 512 Mio de disque. L'application expire au bout d'un mois si elle n'est pas prolongée depuis l'onglet Web.
+
+### Sur Railway (autre possibilité)
+
+Le projet reste prêt pour Railway. Le fichier `railway.json` lance `scripts/demarrer.sh`, qui applique les migrations, rassemble les fichiers statiques et démarre le serveur gunicorn.
 
 La base SQLite et les photos vivent sur un volume Railway, branché sur `/data`. Sans volume, elles seraient effacées à chaque redéploiement. Variables à définir sur le service :
 
