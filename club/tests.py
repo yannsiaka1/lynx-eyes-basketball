@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, time, timedelta
 
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Joueur, Match
+from .models import Entrainement, EtapeHistoire, InfosClub, Joueur, Match
 
 
 class MatchTests(TestCase):
@@ -39,3 +40,77 @@ class JoueurTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "Paul Ngando")
         self.assertContains(reponse, "Joueur du mois")
+
+
+class AccueilTests(TestCase):
+    def test_accueil_sans_donnees(self):
+        reponse = self.client.get(reverse("club:accueil"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Le prochain match sera annoncé ici.")
+        self.assertNotContains(reponse, "Dernier résultat")
+
+    def test_accueil_avec_matchs(self):
+        maintenant = timezone.now()
+        Match.objects.create(adversaire="Douala Kings", date_heure=maintenant + timedelta(days=3), lieu="Salle A")
+        Match.objects.create(adversaire="Moungo Zone", date_heure=maintenant - timedelta(days=3), lieu="Salle A",
+                             score_lynx=85, score_adversaire=75)
+        Match.objects.create(adversaire="Wouri", date_heure=maintenant - timedelta(days=10), lieu="Salle B",
+                             score_lynx=60, score_adversaire=70)
+
+        reponse = self.client.get(reverse("club:accueil"))
+
+        self.assertContains(reponse, "Douala Kings")
+        self.assertContains(reponse, "data-debut=")
+        self.assertContains(reponse, "Moungo Zone")
+        self.assertEqual(reponse.context["dernier"].adversaire, "Moungo Zone")
+        chiffres = dict((libelle, valeur) for valeur, libelle in reponse.context["chiffres"])
+        self.assertEqual(chiffres["victoires"], 1)
+        self.assertEqual(chiffres["matchs joués"], 2)
+
+
+class PageClubTests(TestCase):
+    def test_page_club_sans_infos(self):
+        reponse = self.client.get(reverse("club:club"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "L'histoire du club sera racontée ici bientôt.")
+        self.assertContains(reponse, "Le numéro WhatsApp du club sera indiqué ici bientôt.")
+        self.assertNotContains(reponse, "formulaire-whatsapp")
+
+    def test_page_club_avec_infos(self):
+        InfosClub.objects.create(
+            annee_creation=2015,
+            histoire="Tout a commencé sur un terrain de quartier.",
+            salle="Salle du Littoral",
+            numero_whatsapp="+237 6 99 00 11 22",
+        )
+        EtapeHistoire.objects.create(annee=2015, titre="Création du club")
+        Entrainement.objects.create(jour=2, heure_debut=time(18, 0), heure_fin=time(20, 0))
+
+        reponse = self.client.get(reverse("club:club"))
+        self.assertContains(reponse, "Depuis 2015")
+        self.assertContains(reponse, "Création du club")
+        self.assertContains(reponse, "Mardi")
+        self.assertContains(reponse, "18h00")
+        self.assertContains(reponse, 'data-numero="237699001122"')
+
+    def test_pied_de_page_utilise_les_infos(self):
+        InfosClub.objects.create(
+            salle="Salle du Littoral",
+            lien_facebook="https://www.facebook.com/exemple",
+        )
+        reponse = self.client.get(reverse("club:accueil"))
+        self.assertContains(reponse, "Salle du Littoral, Douala")
+        self.assertContains(reponse, "https://www.facebook.com/exemple")
+        self.assertNotContains(reponse, "Chaîne WhatsApp")
+
+    def test_numero_whatsapp_garde_les_chiffres(self):
+        infos = InfosClub(numero_whatsapp="+237 6 99-00 11 22")
+        self.assertEqual(infos.numero_whatsapp_chiffres, "237699001122")
+
+    def test_admin_une_seule_fiche(self):
+        User.objects.create_superuser("admin", "admin@example.com", "motdepasse")
+        self.client.login(username="admin", password="motdepasse")
+        adresse = reverse("admin:club_infosclub_add")
+        self.assertEqual(self.client.get(adresse).status_code, 200)
+        InfosClub.objects.create()
+        self.assertEqual(self.client.get(adresse).status_code, 403)

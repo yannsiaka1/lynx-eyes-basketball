@@ -87,3 +87,72 @@ class MembreStaff(models.Model):
 
     def __str__(self):
         return f"{self.prenom} {self.nom}, {self.role}"
+
+
+class InfosClub(models.Model):
+    """Les informations générales du club. Une seule fiche, modifiable dans l'admin."""
+
+    annee_creation = models.PositiveSmallIntegerField("année de création", null=True, blank=True)
+    presentation = models.TextField("présentation en une phrase", blank=True)
+    histoire = models.TextField("histoire du club", blank=True)
+    salle = models.CharField("salle", max_length=150, blank=True)
+    adresse = models.CharField("adresse ou quartier", max_length=200, blank=True)
+    ville = models.CharField("ville", max_length=100, default="Douala")
+    lien_itineraire = models.URLField("lien de l'itinéraire (Google Maps)", blank=True)
+    numero_whatsapp = models.CharField(
+        "numéro WhatsApp du club",
+        max_length=30,
+        blank=True,
+        help_text="Avec l'indicatif du pays, par exemple 237 6 99 99 99 99.",
+    )
+    lien_chaine_whatsapp = models.URLField("lien de la chaîne WhatsApp", blank=True)
+    lien_facebook = models.URLField("lien de la page Facebook", blank=True)
+
+    class Meta:
+        verbose_name = "informations du club"
+        verbose_name_plural = "informations du club"
+
+    def __str__(self):
+        return "Informations du club"
+
+    @property
+    def numero_whatsapp_chiffres(self):
+        return "".join(caractere for caractere in self.numero_whatsapp if caractere.isdigit())
+
+
+class EtapeHistoire(models.Model):
+    annee = models.PositiveSmallIntegerField("année")
+    titre = models.CharField("titre", max_length=100)
+    texte = models.CharField("en une phrase", max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["annee"]
+        verbose_name = "étape de l'histoire"
+        verbose_name_plural = "étapes de l'histoire"
+
+    def __str__(self):
+        return f"{self.annee} · {self.titre}"
+
+
+class Entrainement(models.Model):
+    JOURS = [
+        (1, "Lundi"),
+        (2, "Mardi"),
+        (3, "Mercredi"),
+        (4, "Jeudi"),
+        (5, "Vendredi"),
+        (6, "Samedi"),
+        (7, "Dimanche"),
+    ]
+
+    jour = models.PositiveSmallIntegerField("jour", choices=JOURS)
+    heure_debut = models.TimeField("début")
+    heure_fin = models.TimeField("fin")
+
+    class Meta:
+        ordering = ["jour", "heure_debut"]
+        verbose_name = "entraînement"
+        verbose_name_plural = "entraînements"
+
+    def __str__(self):
+        return f"{self.get_jour_display()} {self.heure_debut:%H:%M}–{self.heure_fin:%H:%M}"

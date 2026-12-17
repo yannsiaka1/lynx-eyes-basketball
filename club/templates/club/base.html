@@ -17,10 +17,10 @@
       <nav class="menu" aria-label="Menu principal">
         <a href="{% url 'club:matchs' %}">Matchs</a>
         <a href="{% url 'club:equipe' %}">Équipe</a>
-        <a href="#">Le club</a>
+        <a href="{% url 'club:club' %}">Le club</a>
         <a href="#">Soutenir</a>
       </nav>
-      <a class="bouton" href="#">Je viens essayer</a>
+      <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer</a>
     </div>
   </header>
 
@@ -35,13 +35,26 @@
       </div>
       <div>
         <h2>Nous suivre</h2>
-        <a href="#">Chaîne WhatsApp</a>
-        <a href="#">Facebook</a>
+        {% if infos_club.lien_chaine_whatsapp %}<a href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Chaîne WhatsApp</a>{% endif %}
+        {% if infos_club.lien_facebook %}<a href="{{ infos_club.lien_facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        <a href="{% url 'club:club' %}#contact">Nous écrire</a>
       </div>
       <div>
         <h2>Salle et entraînements</h2>
-        <span>[SALLE], [ADRESSE]</span>
-        <span>[JOURS ET HORAIRES]</span>
+        {% if infos_club.salle %}
+          <span>{{ infos_club.salle }}, {{ infos_club.ville }}</span>
+        {% endif %}
+        {% for seance in entrainements %}
+          <span>{{ seance.get_jour_display }} {{ seance.heure_debut|time:"H\hi" }} – {{ seance.heure_fin|time:"H\hi" }}</span>
+        {% empty %}
+          <span>Horaires à venir</span>
+        {% endfor %}
+      </div>
+      <div>
+        <h2>Le club</h2>
+        <a href="{% url 'club:club' %}#histoire">Notre histoire</a>
+        <a href="{% url 'club:club' %}#salle">La salle</a>
+        <a href="{% url 'club:club' %}#contact">Contact</a>
       </div>
     </div>
     <div class="conteneur">
