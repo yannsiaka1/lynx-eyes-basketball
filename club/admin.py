@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Joueur, Match, MembreStaff
+from .models import EtapeHistoire, Entrainement, InfosClub, Joueur, Match, MembreStaff
 
 
 @admin.register(Match)
@@ -20,3 +20,23 @@ class JoueurAdmin(admin.ModelAdmin):
 @admin.register(MembreStaff)
 class MembreStaffAdmin(admin.ModelAdmin):
     list_display = ["prenom", "nom", "role", "ordre"]
+
+
+@admin.register(InfosClub)
+class InfosClubAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        # Une seule fiche d'informations pour tout le club.
+        return not InfosClub.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(EtapeHistoire)
+class EtapeHistoireAdmin(admin.ModelAdmin):
+    list_display = ["annee", "titre"]
+
+
+@admin.register(Entrainement)
+class EntrainementAdmin(admin.ModelAdmin):
+    list_display = ["jour", "heure_debut", "heure_fin"]

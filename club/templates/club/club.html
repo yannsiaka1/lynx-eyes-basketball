@@ -1,0 +1,121 @@
+{% extends "club/base.html" %}
+{% load static %}
+
+{% block titre %}Le club · Lynx Eyes Basketball{% endblock %}
+
+{% block contenu %}
+  <section class="hero">
+    <div class="conteneur">
+      <p class="surtitre">{% if infos_club.annee_creation %}Depuis {{ infos_club.annee_creation }} · {% endif %}Littoral</p>
+      <h1>Le club</h1>
+      {% if infos_club.presentation %}
+        <p class="chapeau">{{ infos_club.presentation }}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="bloc" id="histoire">
+    <div class="conteneur deux-colonnes">
+      <div>
+        <h2>Notre histoire</h2>
+        {% if infos_club.histoire %}
+          {{ infos_club.histoire|linebreaks }}
+        {% else %}
+          <p>L'histoire du club sera racontée ici bientôt.</p>
+        {% endif %}
+      </div>
+      {% if etapes %}
+        <ol class="frise">
+          {% for etape in etapes %}
+            <li>
+              <span class="annee">{{ etape.annee }}</span>
+              <strong>{{ etape.titre }}</strong>
+              {% if etape.texte %}<span>{{ etape.texte }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="bloc bloc-marine">
+    <div class="conteneur">
+      <h2>Ce qui nous guide</h2>
+      <div class="valeurs">
+        <article>
+          <h3>Vois.</h3>
+          <p>Lire le jeu avant les autres : c'est le regard du lynx, et notre manière de jouer.</p>
+        </article>
+        <article>
+          <h3>Vise.</h3>
+          <p>Se fixer un objectif clair, à l'entraînement comme en match, et s'y tenir.</p>
+        </article>
+        <article>
+          <h3>Marque.</h3>
+          <p>Finir l'action ensemble. Un panier se construit à cinq, une saison à trente.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc bloc-sable" id="salle">
+    <div class="conteneur deux-colonnes">
+      <div>
+        <h2>La salle</h2>
+        <h3 class="petit-titre">Adresse</h3>
+        {% if infos_club.salle %}
+          <p>{{ infos_club.salle }}{% if infos_club.adresse %}, {{ infos_club.adresse }}{% endif %}, {{ infos_club.ville }}</p>
+        {% else %}
+          <p>L'adresse de la salle sera indiquée ici bientôt.</p>
+        {% endif %}
+        {% if infos_club.lien_itineraire %}
+          <a class="lien-souligne" href="{{ infos_club.lien_itineraire }}" target="_blank" rel="noopener">Ouvrir l'itinéraire →</a>
+        {% endif %}
+      </div>
+      <div>
+        <h3 class="petit-titre">Entraînements</h3>
+        {% if entrainements %}
+          <ul class="horaires">
+            {% for seance in entrainements %}
+              <li><span>{{ seance.get_jour_display }}</span> {{ seance.heure_debut|time:"H\hi" }} – {{ seance.heure_fin|time:"H\hi" }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Les horaires seront indiqués ici bientôt.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="contact">
+    <div class="conteneur deux-colonnes">
+      <div>
+        <h2>Nous écrire</h2>
+        <p>Une question, une envie de jouer, une idée de partenariat ? Le club répond sur WhatsApp, en général dans la journée.</p>
+      </div>
+      {% if infos_club.numero_whatsapp_chiffres %}
+        <form class="formulaire" id="formulaire-whatsapp" data-numero="{{ infos_club.numero_whatsapp_chiffres }}">
+          <label>Ton prénom
+            <input type="text" name="prenom" autocomplete="given-name" required>
+          </label>
+          <label>Tu nous écris pour
+            <select name="motif">
+              <option>Faire une séance d'essai</option>
+              <option>Soutenir le club</option>
+              <option>Devenir partenaire</option>
+              <option>Autre chose</option>
+            </select>
+          </label>
+          <label>Ton message
+            <textarea name="message" rows="4"></textarea>
+          </label>
+          <button class="bouton" type="submit">Envoyer sur WhatsApp</button>
+          <p class="note">Le bouton ouvre WhatsApp avec ton message déjà écrit. Rien n'est envoyé sans toi.</p>
+        </form>
+        <script src="{% static 'club/js/formulaire-whatsapp.js' %}" defer></script>
+      {% else %}
+        <p>Le numéro WhatsApp du club sera indiqué ici bientôt.</p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

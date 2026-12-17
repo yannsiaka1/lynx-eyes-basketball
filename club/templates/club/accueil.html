@@ -26,8 +26,10 @@
         <p class="infos">Le prochain match sera annoncé ici.</p>
       {% endif %}
       <div class="actions">
-        <a class="bouton bouton-grand" href="#">Je viens essayer</a>
-        <a class="bouton-contour" href="#">Suivre sur WhatsApp</a>
+        <a class="bouton bouton-grand" href="{% url 'club:club' %}#contact">Je viens essayer</a>
+        {% if infos_club.lien_chaine_whatsapp %}
+          <a class="bouton-contour" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Suivre sur WhatsApp</a>
+        {% endif %}
       </div>
     </div>
   </section>
@@ -59,13 +61,17 @@
           <span class="rang">01</span>
           <h3>Suivre</h3>
           <p>Matchs, résultats et coulisses, directement sur ton téléphone.</p>
-          <a class="lien-souligne" href="#">Rejoindre la chaîne WhatsApp →</a>
+          {% if infos_club.lien_chaine_whatsapp %}
+            <a class="lien-souligne" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Rejoindre la chaîne WhatsApp →</a>
+          {% else %}
+            <a class="lien-souligne" href="{% url 'club:club' %}#contact">Nous écrire →</a>
+          {% endif %}
         </article>
         <article class="porte porte-mise-en-avant">
           <span class="rang">02</span>
           <h3>Jouer</h3>
           <p>Réserve une séance d'essai avec l'équipe.</p>
-          <a class="bouton" href="#">Je viens essayer</a>
+          <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer</a>
         </article>
         <article class="porte">
           <span class="rang">03</span>
@@ -77,7 +83,7 @@
           <span class="rang">04</span>
           <h3>S'associer</h3>
           <p>Ton entreprise sur les maillots, les visuels de match et le site.</p>
-          <a class="lien-souligne" href="#">Devenir partenaire →</a>
+          <a class="lien-souligne" href="{% url 'club:club' %}#contact">Devenir partenaire →</a>
         </article>
       </div>
     </div>
