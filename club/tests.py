@@ -41,6 +41,25 @@ class JoueurTests(TestCase):
         self.assertContains(reponse, "Paul Ngando")
         self.assertContains(reponse, "Joueur du mois")
 
+    def test_groupe_du_poste(self):
+        self.assertEqual(Joueur(poste="pivot").groupe, "interieurs")
+        self.assertEqual(Joueur(poste="ailier_fort").groupe, "interieurs")
+        self.assertEqual(Joueur(poste="meneur").groupe, "meneurs")
+
+    def test_filtres_seulement_pour_les_postes_presents(self):
+        Joueur.objects.create(prenom="Paul", nom="Ngando", numero=10, poste="meneur")
+        Joueur.objects.create(prenom="Eric", nom="Tchami", numero=15, poste="pivot")
+        reponse = self.client.get(reverse("club:equipe"))
+        self.assertContains(reponse, 'data-groupe="meneurs" aria-pressed="false">Meneurs')
+        self.assertContains(reponse, 'data-groupe="interieurs" aria-pressed="false">Intérieurs')
+        self.assertNotContains(reponse, ">Arrières<")
+        self.assertContains(reponse, "filtres-poste.js")
+
+    def test_pas_de_filtres_avec_un_seul_poste(self):
+        Joueur.objects.create(prenom="Paul", nom="Ngando", numero=10, poste="meneur")
+        reponse = self.client.get(reverse("club:equipe"))
+        self.assertNotContains(reponse, "filtres-poste")
+
 
 class AccueilTests(TestCase):
     def test_accueil_sans_donnees(self):

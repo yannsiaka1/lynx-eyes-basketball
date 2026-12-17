@@ -847,3 +847,56 @@ a {
   font-size: 14px;
   color: #3D4F66;
 }
+
+/* Filtres par poste (page Équipe) */
+
+.titre-effectif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.titre-effectif h2 {
+  margin: 0;
+}
+
+.filtres-poste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtres-poste[hidden] {
+  display: none;
+}
+
+.filtres-poste button {
+  height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--marine);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--marine);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtres-poste button[aria-pressed="true"] {
+  background: var(--marine);
+  color: var(--jaune);
+  font-weight: 800;
+}
+
+.filtres-poste button:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 2px;
+}
+
+.carte-joueur[hidden] {
+  display: none;
+}

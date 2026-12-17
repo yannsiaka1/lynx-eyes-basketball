@@ -48,6 +48,11 @@ def equipe(request):
         "staff": staff,
         "age_moyen": age_moyen,
         "joueur_du_mois": joueurs.filter(joueur_du_mois=True).first(),
+        "groupes": [
+            (code, nom)
+            for code, nom in Joueur.GROUPES
+            if any(joueur.groupe == code for joueur in joueurs)
+        ],
     }
     return render(request, "club/equipe.html", contexte)
 

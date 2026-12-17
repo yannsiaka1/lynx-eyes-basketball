@@ -1,4 +1,5 @@
 {% extends "club/base.html" %}
+{% load static %}
 
 {% block titre %}Équipe · Lynx Eyes Basketball{% endblock %}
 
@@ -38,10 +39,20 @@
 
   <section class="bloc bloc-sable">
     <div class="conteneur">
-      <h2>L'effectif</h2>
+      <div class="titre-effectif">
+        <h2>L'effectif</h2>
+        {% if groupes|length > 1 %}
+          <div class="filtres-poste" id="filtres-poste" role="group" aria-label="Filtrer par poste" hidden>
+            <button type="button" data-groupe="" aria-pressed="true">Tous</button>
+            {% for code, nom in groupes %}
+              <button type="button" data-groupe="{{ code }}" aria-pressed="false">{{ nom }}</button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
       <div class="grille-joueurs">
         {% for joueur in joueurs %}
-          <article class="carte-joueur">
+          <article class="carte-joueur" data-groupe="{{ joueur.groupe }}">
             <div class="maillot">
               <span class="numero">{{ joueur.numero }}</span>
             </div>
@@ -70,5 +81,9 @@
         </div>
       </div>
     </section>
+  {% endif %}
+
+  {% if groupes|length > 1 %}
+    <script src="{% static 'club/js/filtres-poste.js' %}" defer></script>
   {% endif %}
 {% endblock %}

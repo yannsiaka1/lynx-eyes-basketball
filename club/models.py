@@ -40,6 +40,21 @@ class Joueur(models.Model):
         ("pivot", "Pivot"),
     ]
 
+    # Groupes utilisés par les filtres de la page Équipe : ailiers forts et pivots sont des intérieurs.
+    GROUPES = [
+        ("meneurs", "Meneurs"),
+        ("arrieres", "Arrières"),
+        ("ailiers", "Ailiers"),
+        ("interieurs", "Intérieurs"),
+    ]
+    GROUPE_DU_POSTE = {
+        "meneur": "meneurs",
+        "arriere": "arrieres",
+        "ailier": "ailiers",
+        "ailier_fort": "interieurs",
+        "pivot": "interieurs",
+    }
+
     prenom = models.CharField("prénom", max_length=50)
     nom = models.CharField("nom", max_length=50)
     numero = models.PositiveSmallIntegerField("numéro de maillot")
@@ -63,6 +78,10 @@ class Joueur(models.Model):
         aujourdhui = timezone.localdate()
         anniversaire_passe = (aujourdhui.month, aujourdhui.day) >= (self.date_naissance.month, self.date_naissance.day)
         return aujourdhui.year - self.date_naissance.year - (0 if anniversaire_passe else 1)
+
+    @property
+    def groupe(self):
+        return self.GROUPE_DU_POSTE.get(self.poste, "")
 
     @property
     def taille(self):
