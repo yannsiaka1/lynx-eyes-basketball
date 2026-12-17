@@ -10,22 +10,40 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+def liste_depuis_env(nom, defaut=""):
+    """Lit une variable d'environnement du type "a.com,b.com" et renvoie une liste."""
+    return [valeur.strip() for valeur in os.environ.get(nom, defaut).split(",") if valeur.strip()]
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-x-$_0$21vf&kzfjlt-7qe=-ok5d=laac3$ev==4r^f$(6ljn3e'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Mode de fonctionnement
+# ----------------------
+# Sans la variable DJANGO_SECRET_KEY, le site tourne en mode développement :
+# DEBUG est activé et une clé de développement, publique, est utilisée.
+# Avec DJANGO_SECRET_KEY, le site passe en mode production : DEBUG est coupé
+# et les réglages de sécurité ci-dessous s'appliquent.
+# La liste des variables est dans le fichier .env.exemple.
 
-ALLOWED_HOSTS = []
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+EN_PRODUCTION = bool(SECRET_KEY)
+
+if EN_PRODUCTION:
+    DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+    ALLOWED_HOSTS = liste_depuis_env("DJANGO_ALLOWED_HOSTS")
+else:
+    # Clé de développement uniquement : elle est visible dans le dépôt public,
+    # elle ne doit jamais servir en ligne.
+    SECRET_KEY = "django-insecure-cle-de-developpement-a-ne-pas-utiliser-en-ligne"
+    DEBUG = True
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+
+CSRF_TRUSTED_ORIGINS = liste_depuis_env("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 
 # Application definition
@@ -42,6 +60,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Sert les fichiers CSS, JS et images du site une fois en ligne
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -117,6 +137,23 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Dossier où « python manage.py collectstatic » rassemble les fichiers pour la mise en ligne
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # En production, les fichiers reçoivent un nom unique et sont compressés,
+        # pour que les navigateurs puissent les garder en cache sans risque.
+        'BACKEND': (
+            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+            if EN_PRODUCTION
+            else 'django.contrib.staticfiles.storage.StaticFilesStorage'
+        ),
+    },
+}
 
 # Fichiers envoyés depuis l'admin (photos des joueurs, logos des partenaires)
 MEDIA_URL = 'media/'
@@ -126,8 +163,40 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Le site n'envoie pas encore d'e-mails. En développement, ils s'affichent dans le terminal.
+# En production, ils partiraient par le serveur SMTP défini dans les variables DJANGO_EMAIL_*.
+if EN_PRODUCTION:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ.get("DJANGO_EMAIL_HOST", "localhost"),
+                'port': int(os.environ.get("DJANGO_EMAIL_PORT", "587")),
+                'username': os.environ.get("DJANGO_EMAIL_USER", ""),
+                'password': os.environ.get("DJANGO_EMAIL_PASSWORD", ""),
+                'use_tls': True,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+
+
+# Sécurité en production
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+
+if EN_PRODUCTION:
+    # L'hébergeur reçoit le HTTPS et transmet la requête au site
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "1") == "1"
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Le navigateur retient que le site ne s'ouvre qu'en HTTPS.
+    # Valeur courte au départ (1 heure) ; à augmenter une fois le HTTPS confirmé.
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_CONTENT_TYPE_NOSNIFF = True

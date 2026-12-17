@@ -232,3 +232,53 @@ class PhotosTests(TestCase):
         self.assertContains(reponse, 'src="/media/partenaires/logo')
         self.assertContains(reponse, 'alt="Boulangerie du Port"')
         self.assertContains(reponse, "Garage Central")
+
+
+class ReglagesTests(TestCase):
+    """Les réglages sont lus au démarrage : chaque cas tourne dans un processus séparé."""
+
+    def lire_reglages(self, variables):
+        import json
+        import os
+        import subprocess
+        import sys
+
+        from django.conf import settings
+
+        env = {
+            nom: valeur
+            for nom, valeur in os.environ.items()
+            if not nom.startswith("DJANGO_")
+        }
+        env.update(variables)
+        env["DJANGO_SETTINGS_MODULE"] = "config.settings"
+        code = (
+            "import json; from config import settings as s; "
+            "print(json.dumps({'debug': s.DEBUG, 'hosts': s.ALLOWED_HOSTS, "
+            "'cle': s.SECRET_KEY, 'cookies_securises': getattr(s, 'SESSION_COOKIE_SECURE', False)}))"
+        )
+        sortie = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=settings.BASE_DIR,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(sortie.stdout)
+
+    def test_sans_cle_le_site_est_en_mode_developpement(self):
+        reglages = self.lire_reglages({})
+        self.assertTrue(reglages["debug"])
+        self.assertIn("localhost", reglages["hosts"])
+        self.assertFalse(reglages["cookies_securises"])
+
+    def test_avec_cle_le_site_est_en_mode_production(self):
+        reglages = self.lire_reglages({
+            "DJANGO_SECRET_KEY": "une-vraie-cle-secrete-pour-le-test",
+            "DJANGO_ALLOWED_HOSTS": "lynx.example.com, www.lynx.example.com",
+        })
+        self.assertFalse(reglages["debug"])
+        self.assertEqual(reglages["hosts"], ["lynx.example.com", "www.lynx.example.com"])
+        self.assertEqual(reglages["cle"], "une-vraie-cle-secrete-pour-le-test")
+        self.assertTrue(reglages["cookies_securises"])

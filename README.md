@@ -34,6 +34,27 @@ Sur la page Soutenir, les montants se saisissent en FCFA dans l'admin. Pour fair
 
 Les photos des joueurs et les logos des partenaires s'envoient depuis l'admin. Ils sont rangés dans le dossier `media/`, qui n'est pas suivi par Git. Sans photo, la carte du joueur affiche son numéro, et sans logo, le partenaire est affiché par son nom. Les images demandent la bibliothèque Pillow, listée dans `requirements.txt`.
 
+## Mise en ligne
+
+En local, rien ne change : sans réglage particulier, le site tourne en mode développement.
+
+Le site passe en mode production dès que la variable d'environnement `DJANGO_SECRET_KEY` est définie chez l'hébergeur. DEBUG est alors coupé, les cookies ne circulent qu'en HTTPS et les fichiers CSS, JS et images sont servis par WhiteNoise. Le fichier `.env.exemple` liste les variables à définir. Les deux indispensables sont :
+
+- `DJANGO_SECRET_KEY` : une clé neuve, générée avec la commande indiquée dans `.env.exemple`. L'ancienne clé a été visible dans le dépôt public, elle ne doit pas servir.
+- `DJANGO_ALLOWED_HOSTS` : l'adresse du site, par exemple `lynxeyes.example.com`.
+
+Avant chaque mise en ligne :
+
+```
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py check --deploy
+```
+
+`check --deploy` signale encore deux avertissements sur HSTS (sous-domaines et préchargement). Ils sont volontaires tant que l'adresse définitive et le HTTPS ne sont pas confirmés.
+
+Les photos envoyées depuis l'admin (`media/`) ne sont pas servies par WhiteNoise. Leur service se règlera avec le choix de l'hébergeur.
+
 ## Tests
 
 ```
