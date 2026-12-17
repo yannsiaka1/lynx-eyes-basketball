@@ -253,9 +253,14 @@ class ReglagesTests(TestCase):
         env.update(variables)
         env["DJANGO_SETTINGS_MODULE"] = "config.settings"
         code = (
-            "import json; from config import settings as s; "
+            "import json, django; django.setup(); "
+            "from django.conf import settings as s; from django.urls import resolve, Resolver404\n"
+            "try:\n    resolve('/media/joueurs/photo.png'); medias = True\n"
+            "except Resolver404:\n    medias = False\n"
             "print(json.dumps({'debug': s.DEBUG, 'hosts': s.ALLOWED_HOSTS, "
-            "'cle': s.SECRET_KEY, 'cookies_securises': getattr(s, 'SESSION_COOKIE_SECURE', False)}))"
+            "'cle': s.SECRET_KEY, 'cookies_securises': getattr(s, 'SESSION_COOKIE_SECURE', False), "
+            "'base': str(s.DATABASES['default']['NAME']), 'medias_root': str(s.MEDIA_ROOT), "
+            "'medias_servis': medias}))"
         )
         sortie = subprocess.run(
             [sys.executable, "-c", code],
@@ -270,6 +275,7 @@ class ReglagesTests(TestCase):
     def test_sans_cle_le_site_est_en_mode_developpement(self):
         reglages = self.lire_reglages({})
         self.assertTrue(reglages["debug"])
+        self.assertTrue(reglages["medias_servis"])
         self.assertIn("localhost", reglages["hosts"])
         self.assertFalse(reglages["cookies_securises"])
 
@@ -282,3 +288,26 @@ class ReglagesTests(TestCase):
         self.assertEqual(reglages["hosts"], ["lynx.example.com", "www.lynx.example.com"])
         self.assertEqual(reglages["cle"], "une-vraie-cle-secrete-pour-le-test")
         self.assertTrue(reglages["cookies_securises"])
+
+    def test_en_production_les_photos_ne_sont_servies_que_sur_demande(self):
+        reglages = self.lire_reglages({
+            "DJANGO_SECRET_KEY": "une-vraie-cle-secrete-pour-le-test",
+            "DJANGO_ALLOWED_HOSTS": "lynx.example.com",
+        })
+        self.assertFalse(reglages["medias_servis"])
+
+    def test_le_disque_persistant_recoit_la_base_et_les_photos(self):
+        import tempfile
+        from pathlib import Path
+
+        dossier = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, dossier, ignore_errors=True)
+        reglages = self.lire_reglages({
+            "DJANGO_SECRET_KEY": "une-vraie-cle-secrete-pour-le-test",
+            "DJANGO_ALLOWED_HOSTS": "lynx.example.com",
+            "DJANGO_DATA_DIR": dossier,
+            "DJANGO_SERVE_MEDIA": "1",
+        })
+        self.assertEqual(Path(reglages["base"]), Path(dossier) / "db.sqlite3")
+        self.assertEqual(Path(reglages["medias_root"]), Path(dossier) / "media")
+        self.assertTrue(reglages["medias_servis"])
