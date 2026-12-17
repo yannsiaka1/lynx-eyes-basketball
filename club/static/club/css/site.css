@@ -847,3 +847,261 @@ a {
   font-size: 14px;
   color: #3D4F66;
 }
+
+/* Page Soutenir */
+
+.intro {
+  max-width: 640px;
+  margin: -16px 0 40px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #3D4F66;
+}
+
+.grille-besoins,
+.grille-offres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.carte-besoin,
+.carte-offre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border-radius: 20px;
+  background: #EDE9DD;
+}
+
+.carte-besoin h3,
+.carte-offre h3 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.carte-besoin p,
+.carte-offre p {
+  flex-grow: 1;
+  margin: 0;
+  line-height: 1.5;
+  color: #3D4F66;
+}
+
+.carte-besoin .bouton,
+.carte-offre .bouton {
+  align-self: flex-start;
+}
+
+.jauge {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--gris);
+  overflow: hidden;
+}
+
+.jauge span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--marine);
+}
+
+.jauge-legende {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.carte-besoin-finance .jauge span {
+  background: #1F6B4A;
+}
+
+.carte-besoin-finance .jauge-legende span {
+  color: #1F6B4A;
+  font-weight: 800;
+}
+
+.etapes-soutien {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapes-soutien li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.etapes-soutien .rang {
+  font-size: 15px;
+  font-weight: 800;
+  color: #3D4F66;
+}
+
+.etapes-soutien strong {
+  font-size: 32px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.carte-offre-mise-en-avant {
+  background: var(--marine);
+  color: var(--creme);
+}
+
+.carte-offre-mise-en-avant p {
+  color: var(--gris);
+}
+
+.carte-offre .prix {
+  flex-grow: 0;
+  font-weight: 800;
+  color: var(--marine);
+}
+
+.carte-offre-mise-en-avant .prix {
+  color: var(--jaune);
+}
+
+.badge-offre {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--jaune);
+  color: var(--marine);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.liste-partenaires {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-partenaires li {
+  padding: 18px 28px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.liste-partenaires a {
+  text-decoration: none;
+}
+
+.merci-parrains {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+/* Filtres par poste (page Équipe) */
+
+.titre-effectif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.titre-effectif h2 {
+  margin: 0;
+}
+
+.filtres-poste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtres-poste[hidden] {
+  display: none;
+}
+
+.filtres-poste button {
+  height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--marine);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--marine);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtres-poste button[aria-pressed="true"] {
+  background: var(--marine);
+  color: var(--jaune);
+  font-weight: 800;
+}
+
+.filtres-poste button:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 2px;
+}
+
+.carte-joueur[hidden] {
+  display: none;
+}
+
+/* Photos des joueurs et logos des partenaires */
+
+.maillot.avec-photo {
+  overflow: hidden;
+}
+
+.maillot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Le numéro reste lisible par-dessus la photo */
+.maillot.avec-photo .numero {
+  z-index: 1;
+  text-shadow: 0 2px 12px rgba(7, 26, 51, 0.6);
+}
+
+.maillot.avec-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 33, 62, 0.55) 0%, rgba(11, 33, 62, 0) 45%);
+}
+
+.liste-partenaires li.avec-logo {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+}
+
+.liste-partenaires img {
+  display: block;
+  max-width: 160px;
+  max-height: 64px;
+  object-fit: contain;
+}

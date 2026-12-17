@@ -1,11 +1,26 @@
+import shutil
+import tempfile
 from datetime import date, time, timedelta
+from io import BytesIO
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Entrainement, EtapeHistoire, InfosClub, Joueur, Match
+from .models import (
+    Besoin,
+    Entrainement,
+    EtapeHistoire,
+    InfosClub,
+    Joueur,
+    Match,
+    OffrePartenaire,
+    Parrain,
+    Partenaire,
+)
+from .templatetags.club_extras import fcfa
 
 
 class MatchTests(TestCase):
@@ -40,6 +55,25 @@ class JoueurTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "Paul Ngando")
         self.assertContains(reponse, "Joueur du mois")
+
+    def test_groupe_du_poste(self):
+        self.assertEqual(Joueur(poste="pivot").groupe, "interieurs")
+        self.assertEqual(Joueur(poste="ailier_fort").groupe, "interieurs")
+        self.assertEqual(Joueur(poste="meneur").groupe, "meneurs")
+
+    def test_filtres_seulement_pour_les_postes_presents(self):
+        Joueur.objects.create(prenom="Paul", nom="Ngando", numero=10, poste="meneur")
+        Joueur.objects.create(prenom="Eric", nom="Tchami", numero=15, poste="pivot")
+        reponse = self.client.get(reverse("club:equipe"))
+        self.assertContains(reponse, 'data-groupe="meneurs" aria-pressed="false">Meneurs')
+        self.assertContains(reponse, 'data-groupe="interieurs" aria-pressed="false">Intérieurs')
+        self.assertNotContains(reponse, ">Arrières<")
+        self.assertContains(reponse, "filtres-poste.js")
+
+    def test_pas_de_filtres_avec_un_seul_poste(self):
+        Joueur.objects.create(prenom="Paul", nom="Ngando", numero=10, poste="meneur")
+        reponse = self.client.get(reverse("club:equipe"))
+        self.assertNotContains(reponse, "filtres-poste")
 
 
 class AccueilTests(TestCase):
@@ -114,3 +148,87 @@ class PageClubTests(TestCase):
         self.assertEqual(self.client.get(adresse).status_code, 200)
         InfosClub.objects.create()
         self.assertEqual(self.client.get(adresse).status_code, 403)
+
+
+class PageSoutenirTests(TestCase):
+    def test_page_soutenir_vide(self):
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Les besoins de la saison seront affichés ici bientôt.")
+        self.assertNotContains(reponse, "Ils soutiennent les Lynx")
+
+    def test_pourcentage_du_besoin(self):
+        self.assertEqual(Besoin(montant=40000, montant_recu=10000).pourcentage, 25)
+        self.assertEqual(Besoin(montant=40000, montant_recu=50000).pourcentage, 100)
+        self.assertTrue(Besoin(montant=40000, montant_recu=40000).est_finance)
+
+    def test_montant_en_fcfa(self):
+        self.assertEqual(fcfa(25000), "25\u00a0000\u00a0FCFA")
+
+    def test_boutons_ouvrent_whatsapp(self):
+        InfosClub.objects.create(numero_whatsapp="237 600 00 00 00")
+        Besoin.objects.create(titre="Une licence", montant=25000, montant_recu=15000)
+        OffrePartenaire.objects.create(nom="Partenaire", montant_minimum=100000, avantages="Ton logo.")
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertContains(reponse, "60 % financé")
+        self.assertContains(reponse, "https://wa.me/237600000000?text=Bonjour%2C%20je%20souhaite%20parrainer%20%3A%20Une%20licence.")
+        self.assertContains(reponse, "En parler sur WhatsApp")
+
+    def test_sans_numero_les_boutons_menent_au_contact(self):
+        Besoin.objects.create(titre="Une licence", montant=25000)
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertNotContains(reponse, "wa.me")
+        self.assertContains(reponse, reverse("club:club") + "#contact")
+
+    def test_besoin_finance_et_remerciements(self):
+        Besoin.objects.create(titre="Un lot de ballons", montant=30000, montant_recu=30000)
+        Partenaire.objects.create(nom="Boulangerie du Port")
+        for nom in ["Awa", "Paul", "Nadia"]:
+            Parrain.objects.create(nom_affiche=nom)
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertContains(reponse, "Financé, merci !")
+        self.assertNotContains(reponse, "Je parraine")
+        self.assertContains(reponse, "grâce à 4 personnes et entreprises")
+        self.assertContains(reponse, "Boulangerie du Port")
+        self.assertContains(reponse, "merci à nos 3 parrains : Awa, Paul et Nadia.")
+
+
+def image_de_test(nom="photo.png"):
+    """Fabrique une petite image PNG en mémoire, comme si on l'envoyait depuis l'admin."""
+    from PIL import Image
+
+    tampon = BytesIO()
+    Image.new("RGB", (6, 8), "#0B213E").save(tampon, format="PNG")
+    return SimpleUploadedFile(nom, tampon.getvalue(), content_type="image/png")
+
+
+class PhotosTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Les images envoyées pendant les tests vont dans un dossier temporaire, effacé à la fin.
+        cls.dossier_media = tempfile.mkdtemp()
+        cls.reglages = override_settings(MEDIA_ROOT=cls.dossier_media)
+        cls.reglages.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.reglages.disable()
+        shutil.rmtree(cls.dossier_media, ignore_errors=True)
+        super().tearDownClass()
+
+    def test_carte_avec_et_sans_photo(self):
+        Joueur.objects.create(prenom="Paul", nom="Ngando", numero=10, poste="meneur", photo=image_de_test())
+        Joueur.objects.create(prenom="Eric", nom="Tchami", numero=15, poste="pivot")
+        reponse = self.client.get(reverse("club:equipe"))
+        self.assertContains(reponse, 'src="/media/joueurs/photo', count=1)
+        self.assertContains(reponse, 'alt="Paul Ngando"')
+        self.assertContains(reponse, 'class="maillot avec-photo"', count=1)
+
+    def test_logo_du_partenaire(self):
+        Partenaire.objects.create(nom="Boulangerie du Port", logo=image_de_test("logo.png"))
+        Partenaire.objects.create(nom="Garage Central")
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertContains(reponse, 'src="/media/partenaires/logo')
+        self.assertContains(reponse, 'alt="Boulangerie du Port"')
+        self.assertContains(reponse, "Garage Central")
