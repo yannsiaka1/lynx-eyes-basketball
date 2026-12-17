@@ -1,0 +1,74 @@
+{% extends "club/base.html" %}
+
+{% block titre %}Équipe · Lynx Eyes Basketball{% endblock %}
+
+{% block contenu %}
+  <section class="hero">
+    <div class="conteneur">
+      <p class="surtitre">Saison 2026-2027</p>
+      <h1>L'équipe</h1>
+      <div class="chiffres">
+        <div><strong>{{ joueurs|length }}</strong> joueurs</div>
+        {% if age_moyen %}
+          <div><strong>{{ age_moyen }}</strong> ans d'âge moyen</div>
+        {% endif %}
+        <div><strong>{{ staff|length }}</strong> membres du staff</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="conteneur">
+      <h2>Le staff</h2>
+      <div class="grille-staff">
+        {% for membre in staff %}
+          <article class="carte-staff">
+            <span class="role">{{ membre.role }}</span>
+            <span class="nom">{{ membre.prenom }} {{ membre.nom }}</span>
+            {% if membre.au_club_depuis %}
+              <span>Au club depuis {{ membre.au_club_depuis }}</span>
+            {% endif %}
+          </article>
+        {% empty %}
+          <p>Le staff sera présenté bientôt.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc bloc-sable">
+    <div class="conteneur">
+      <h2>L'effectif</h2>
+      <div class="grille-joueurs">
+        {% for joueur in joueurs %}
+          <article class="carte-joueur">
+            <div class="maillot">
+              <span class="numero">{{ joueur.numero }}</span>
+            </div>
+            <span class="nom">{{ joueur.prenom }} {{ joueur.nom }}</span>
+            <span class="details">
+              {{ joueur.get_poste_display }}{% if joueur.taille %} · {{ joueur.taille }}{% endif %}{% if joueur.age %} · {{ joueur.age }} ans{% endif %}
+            </span>
+          </article>
+        {% empty %}
+          <p>L'effectif sera présenté bientôt.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if joueur_du_mois %}
+    <section class="bloc">
+      <div class="conteneur joueur-du-mois">
+        <div class="maillot grand">
+          <span class="numero">{{ joueur_du_mois.numero }}</span>
+        </div>
+        <div>
+          <p class="surtitre">Joueur du mois</p>
+          <h2>{{ joueur_du_mois.prenom }} {{ joueur_du_mois.nom }}</h2>
+          <p>{{ joueur_du_mois.get_poste_display }}{% if joueur_du_mois.age %}, {{ joueur_du_mois.age }} ans{% endif %}.</p>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
