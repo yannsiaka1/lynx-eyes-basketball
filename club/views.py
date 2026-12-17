@@ -1,8 +1,20 @@
+from urllib.parse import quote
+
 from django.db.models import F
 from django.shortcuts import render
 from django.utils import timezone
 
-from .models import EtapeHistoire, Joueur, Match, MembreStaff
+from .models import (
+    Besoin,
+    EtapeHistoire,
+    InfosClub,
+    Joueur,
+    Match,
+    MembreStaff,
+    OffrePartenaire,
+    Parrain,
+    Partenaire,
+)
 
 
 def accueil(request):
@@ -62,3 +74,35 @@ def club(request):
         "etapes": EtapeHistoire.objects.all(),
     }
     return render(request, "club/club.html", contexte)
+
+
+def lien_whatsapp(infos, texte):
+    """Lien qui ouvre WhatsApp avec le texte déjà écrit, ou None sans numéro du club."""
+    if infos is None or not infos.numero_whatsapp_chiffres:
+        return None
+    return f"https://wa.me/{infos.numero_whatsapp_chiffres}?text={quote(texte)}"
+
+
+def soutenir(request):
+    infos = InfosClub.objects.first()
+
+    besoins = list(Besoin.objects.all())
+    for besoin in besoins:
+        besoin.lien = lien_whatsapp(infos, f"Bonjour, je souhaite parrainer : {besoin.titre}.")
+
+    offres = list(OffrePartenaire.objects.all())
+    for offre in offres:
+        offre.lien = lien_whatsapp(infos, f"Bonjour, notre entreprise est intéressée par l'offre {offre.nom}.")
+
+    partenaires = Partenaire.objects.all()
+    parrains = Parrain.objects.all()
+
+    contexte = {
+        "besoins": besoins,
+        "besoins_finances": sum(1 for besoin in besoins if besoin.est_finance),
+        "soutiens": partenaires.count() + parrains.count(),
+        "offres": offres,
+        "partenaires": partenaires,
+        "parrains": parrains,
+    }
+    return render(request, "club/soutenir.html", contexte)

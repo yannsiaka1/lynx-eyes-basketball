@@ -1,6 +1,17 @@
 from django.contrib import admin
 
-from .models import EtapeHistoire, Entrainement, InfosClub, Joueur, Match, MembreStaff
+from .models import (
+    Besoin,
+    EtapeHistoire,
+    Entrainement,
+    InfosClub,
+    Joueur,
+    Match,
+    MembreStaff,
+    OffrePartenaire,
+    Parrain,
+    Partenaire,
+)
 
 
 @admin.register(Match)
@@ -40,3 +51,24 @@ class EtapeHistoireAdmin(admin.ModelAdmin):
 @admin.register(Entrainement)
 class EntrainementAdmin(admin.ModelAdmin):
     list_display = ["jour", "heure_debut", "heure_fin"]
+
+
+@admin.register(Besoin)
+class BesoinAdmin(admin.ModelAdmin):
+    list_display = ["titre", "montant", "montant_recu", "pourcentage", "ordre"]
+    list_editable = ["montant_recu", "ordre"]
+
+
+@admin.register(OffrePartenaire)
+class OffrePartenaireAdmin(admin.ModelAdmin):
+    list_display = ["nom", "montant_minimum", "mise_en_avant", "ordre"]
+
+
+@admin.register(Partenaire)
+class PartenaireAdmin(admin.ModelAdmin):
+    list_display = ["nom", "site_web", "ordre"]
+
+
+@admin.register(Parrain)
+class ParrainAdmin(admin.ModelAdmin):
+    list_display = ["nom_affiche", "ajoute_le"]

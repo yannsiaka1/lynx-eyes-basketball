@@ -26,8 +26,11 @@ Le site s'ouvre sur http://127.0.0.1:8000/. Pour saisir les matchs, les joueurs 
 | `/matchs/` | Matchs | Prochain match, calendrier et résultats |
 | `/equipe/` | Équipe | Staff, effectif avec filtres par poste, joueur du mois |
 | `/club/` | Le club | Présentation, histoire, valeurs, salle et entraînements, formulaire WhatsApp |
+| `/soutenir/` | Soutenir | Besoins à parrainer avec leur jauge, offres partenaires, partenaires et parrains |
 
 Les informations du club (année de création, histoire, salle, numéro WhatsApp, liens) se remplissent dans l'admin, rubrique « Informations du club ». Il n'y a qu'une seule fiche. Les étapes de l'histoire et les entraînements ont leur propre rubrique. Le pied de page de toutes les pages reprend la salle, les horaires et les liens.
+
+Sur la page Soutenir, les montants se saisissent en FCFA dans l'admin. Pour faire avancer une jauge, modifiez « montant déjà reçu » directement dans la liste des besoins. Les boutons ouvrent WhatsApp avec un message déjà écrit quand le numéro du club est rempli, sinon ils mènent au formulaire de contact. Le site ne reçoit aucun paiement. Avant d'ajouter un parrain, demandez-lui sous quel nom il veut apparaître.
 
 ## Tests
 
