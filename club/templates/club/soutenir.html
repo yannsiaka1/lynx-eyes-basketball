@@ -1,0 +1,112 @@
+{% extends "club/base.html" %}
+{% load club_extras %}
+
+{% block titre %}Soutenir · Lynx Eyes Basketball{% endblock %}
+
+{% block contenu %}
+  <section class="hero">
+    <div class="conteneur">
+      <p class="surtitre">Soutenir et s'associer</p>
+      <h1>Fais grandir<br>les Lynx</h1>
+      <p class="chapeau">Chaque franc va à un besoin précis de l'équipe. Tu sais ce que tu finances, et on te dit quand c'est fait.</p>
+      {% if besoins_finances %}
+        <div class="chiffres">
+          <div><strong>{{ besoins_finances }}</strong> besoin{{ besoins_finances|pluralize }} déjà financé{{ besoins_finances|pluralize }}{% if soutiens %} grâce à {{ soutiens }} personne{{ soutiens|pluralize }} et entreprise{{ soutiens|pluralize }}{% endif %}</div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="bloc" id="besoins">
+    <div class="conteneur">
+      <h2>Parraine un besoin</h2>
+      <p class="intro">Tu peux financer un besoin en entier ou en partie. Les montants sont fixés avec le coach.</p>
+      {% if besoins %}
+        <div class="grille-besoins">
+          {% for besoin in besoins %}
+            <article class="carte-besoin{% if besoin.est_finance %} carte-besoin-finance{% endif %}">
+              <h3>{{ besoin.titre }}</h3>
+              {% if besoin.description %}<p>{{ besoin.description }}</p>{% endif %}
+              <div class="jauge" role="img" aria-label="{{ besoin.pourcentage }} % financé">
+                <span style="width: {{ besoin.pourcentage }}%"></span>
+              </div>
+              <div class="jauge-legende">
+                <span>{% if besoin.est_finance %}Financé, merci !{% else %}{{ besoin.pourcentage }} % financé{% endif %}</span>
+                <strong>{{ besoin.montant|fcfa }}</strong>
+              </div>
+              {% if not besoin.est_finance %}
+                {% if besoin.lien %}
+                  <a class="bouton" href="{{ besoin.lien }}" target="_blank" rel="noopener">Je parraine</a>
+                {% else %}
+                  <a class="bouton" href="{% url 'club:club' %}#contact">Je parraine</a>
+                {% endif %}
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Les besoins de la saison seront affichés ici bientôt.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="bloc bloc-sable">
+    <div class="conteneur">
+      <ol class="etapes-soutien">
+        <li><span class="rang">01</span><strong>Choisis</strong><span>Un besoin à parrainer ou une offre partenaire.</span></li>
+        <li><span class="rang">02</span><strong>Écris-nous</strong><span>Le bouton ouvre WhatsApp avec un message déjà rempli.</span></li>
+        <li><span class="rang">03</span><strong>On te remercie</strong><span>Ton soutien est annoncé sur la chaîne et sur le site.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bloc" id="partenaires">
+    <div class="conteneur">
+      <h2>Devenir partenaire</h2>
+      <p class="intro">Pour les entreprises du Littoral qui veulent se montrer auprès des familles, des jeunes et des supporters du club.</p>
+      {% if offres %}
+        <div class="grille-offres">
+          {% for offre in offres %}
+            <article class="carte-offre{% if offre.mise_en_avant %} carte-offre-mise-en-avant{% endif %}">
+              {% if offre.mise_en_avant %}<span class="badge-offre">Le plus choisi</span>{% endif %}
+              <h3>{{ offre.nom }}</h3>
+              <p class="prix">À partir de {{ offre.montant_minimum|fcfa }}</p>
+              <p>{{ offre.avantages }}</p>
+              {% if offre.lien %}
+                <a class="bouton" href="{{ offre.lien }}" target="_blank" rel="noopener">En parler sur WhatsApp</a>
+              {% else %}
+                <a class="bouton" href="{% url 'club:club' %}#contact">En parler avec le club</a>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Les offres partenaires seront présentées ici bientôt. En attendant, <a class="lien-souligne" href="{% url 'club:club' %}#contact">écris-nous</a>.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if partenaires or parrains %}
+    <section class="bloc bloc-sable">
+      <div class="conteneur">
+        <h2>Ils soutiennent les Lynx</h2>
+        {% if partenaires %}
+          <ul class="liste-partenaires">
+            {% for partenaire in partenaires %}
+              <li>
+                {% if partenaire.site_web %}
+                  <a href="{{ partenaire.site_web }}" target="_blank" rel="noopener">{{ partenaire.nom }}</a>
+                {% else %}
+                  {{ partenaire.nom }}
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if parrains %}
+          <p class="merci-parrains">Et merci à nos {{ parrains|length }} parrain{{ parrains|length|pluralize }} : {% for parrain in parrains %}{{ parrain.nom_affiche }}{% if not forloop.last %}{% if forloop.revcounter == 2 %} et {% else %}, {% endif %}{% endif %}{% endfor %}.</p>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

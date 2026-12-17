@@ -5,7 +5,18 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Entrainement, EtapeHistoire, InfosClub, Joueur, Match
+from .models import (
+    Besoin,
+    Entrainement,
+    EtapeHistoire,
+    InfosClub,
+    Joueur,
+    Match,
+    OffrePartenaire,
+    Parrain,
+    Partenaire,
+)
+from .templatetags.club_extras import fcfa
 
 
 class MatchTests(TestCase):
@@ -114,3 +125,46 @@ class PageClubTests(TestCase):
         self.assertEqual(self.client.get(adresse).status_code, 200)
         InfosClub.objects.create()
         self.assertEqual(self.client.get(adresse).status_code, 403)
+
+
+class PageSoutenirTests(TestCase):
+    def test_page_soutenir_vide(self):
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Les besoins de la saison seront affichés ici bientôt.")
+        self.assertNotContains(reponse, "Ils soutiennent les Lynx")
+
+    def test_pourcentage_du_besoin(self):
+        self.assertEqual(Besoin(montant=40000, montant_recu=10000).pourcentage, 25)
+        self.assertEqual(Besoin(montant=40000, montant_recu=50000).pourcentage, 100)
+        self.assertTrue(Besoin(montant=40000, montant_recu=40000).est_finance)
+
+    def test_montant_en_fcfa(self):
+        self.assertEqual(fcfa(25000), "25\u00a0000\u00a0FCFA")
+
+    def test_boutons_ouvrent_whatsapp(self):
+        InfosClub.objects.create(numero_whatsapp="237 600 00 00 00")
+        Besoin.objects.create(titre="Une licence", montant=25000, montant_recu=15000)
+        OffrePartenaire.objects.create(nom="Partenaire", montant_minimum=100000, avantages="Ton logo.")
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertContains(reponse, "60 % financé")
+        self.assertContains(reponse, "https://wa.me/237600000000?text=Bonjour%2C%20je%20souhaite%20parrainer%20%3A%20Une%20licence.")
+        self.assertContains(reponse, "En parler sur WhatsApp")
+
+    def test_sans_numero_les_boutons_menent_au_contact(self):
+        Besoin.objects.create(titre="Une licence", montant=25000)
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertNotContains(reponse, "wa.me")
+        self.assertContains(reponse, reverse("club:club") + "#contact")
+
+    def test_besoin_finance_et_remerciements(self):
+        Besoin.objects.create(titre="Un lot de ballons", montant=30000, montant_recu=30000)
+        Partenaire.objects.create(nom="Boulangerie du Port")
+        for nom in ["Awa", "Paul", "Nadia"]:
+            Parrain.objects.create(nom_affiche=nom)
+        reponse = self.client.get(reverse("club:soutenir"))
+        self.assertContains(reponse, "Financé, merci !")
+        self.assertNotContains(reponse, "Je parraine")
+        self.assertContains(reponse, "grâce à 4 personnes et entreprises")
+        self.assertContains(reponse, "Boulangerie du Port")
+        self.assertContains(reponse, "merci à nos 3 parrains : Awa, Paul et Nadia.")

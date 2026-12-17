@@ -156,3 +156,82 @@ class Entrainement(models.Model):
 
     def __str__(self):
         return f"{self.get_jour_display()} {self.heure_debut:%H:%M}–{self.heure_fin:%H:%M}"
+
+
+class Besoin(models.Model):
+    """Un besoin précis de l'équipe que l'on peut parrainer (licence, chaussures...)."""
+
+    titre = models.CharField("titre", max_length=100)
+    description = models.CharField("en une phrase", max_length=255, blank=True)
+    montant = models.PositiveIntegerField("montant total (FCFA)")
+    montant_recu = models.PositiveIntegerField("montant déjà reçu (FCFA)", default=0)
+    ordre = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
+
+    class Meta:
+        ordering = ["ordre", "titre"]
+        verbose_name = "besoin à parrainer"
+        verbose_name_plural = "besoins à parrainer"
+
+    def __str__(self):
+        return self.titre
+
+    @property
+    def pourcentage(self):
+        if not self.montant:
+            return 0
+        return min(100, round(self.montant_recu * 100 / self.montant))
+
+    @property
+    def est_finance(self):
+        return self.montant_recu >= self.montant
+
+
+class OffrePartenaire(models.Model):
+    """Une formule pour les entreprises (Supporter, Partenaire, Partenaire maillot...)."""
+
+    nom = models.CharField("nom de l'offre", max_length=60)
+    montant_minimum = models.PositiveIntegerField("à partir de (FCFA)")
+    avantages = models.CharField("ce que l'entreprise reçoit", max_length=255)
+    mise_en_avant = models.BooleanField("afficher « Le plus choisi »", default=False)
+    ordre = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
+
+    class Meta:
+        ordering = ["ordre", "montant_minimum"]
+        verbose_name = "offre partenaire"
+        verbose_name_plural = "offres partenaires"
+
+    def __str__(self):
+        return self.nom
+
+
+class Partenaire(models.Model):
+    nom = models.CharField("nom", max_length=100)
+    site_web = models.URLField("site web", blank=True)
+    ordre = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
+
+    class Meta:
+        ordering = ["ordre", "nom"]
+        verbose_name = "partenaire"
+        verbose_name_plural = "partenaires"
+
+    def __str__(self):
+        return self.nom
+
+
+class Parrain(models.Model):
+    """Une personne qui a parrainé un besoin. Seul le nom choisi est affiché sur le site."""
+
+    nom_affiche = models.CharField(
+        "nom affiché",
+        max_length=60,
+        help_text="Ce qui apparaît sur le site, par exemple un prénom. Demandez l'accord de la personne.",
+    )
+    ajoute_le = models.DateField("ajouté le", auto_now_add=True)
+
+    class Meta:
+        ordering = ["ajoute_le", "id"]
+        verbose_name = "parrain"
+        verbose_name_plural = "parrains"
+
+    def __str__(self):
+        return self.nom_affiche
