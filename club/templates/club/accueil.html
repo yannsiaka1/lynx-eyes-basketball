@@ -1,12 +1,123 @@
 {% extends "club/base.html" %}
+{% load static %}
 
 {% block titre %}Accueil · Lynx Eyes Basketball{% endblock %}
 
 {% block contenu %}
-  <section class="hero">
+  <section class="hero hero-accueil">
+    <div class="hero-fond" aria-hidden="true">
+      <img src="{% static 'club/img/fond_salle.svg' %}" alt="">
+    </div>
     <div class="conteneur">
       <p class="surtitre">Vois. Vise. Marque.</p>
-      <h1>Bienvenue chez<br>les Lynx Eyes</h1>
+      {% if prochain %}
+        <p class="annonce">Prochain match · {{ prochain.date_heure|date:"l j F · H\hi" }}</p>
+        <h1>Lynx Eyes<br><span class="contre">contre</span><br>{{ prochain.adversaire }}</h1>
+        <p class="infos">{{ prochain.lieu }} · {% if prochain.domicile %}à domicile{% else %}à l'extérieur{% endif %}</p>
+        <div class="compte" role="timer" aria-label="Compte à rebours avant le match" data-debut="{{ prochain.date_heure|date:'c' }}">
+          <span class="compte-titre">Coup d'envoi dans</span>
+          <span><strong data-unite="jours">00</strong> j</span>
+          <span><strong data-unite="heures">00</strong> h</span>
+          <span><strong data-unite="minutes">00</strong> min</span>
+          <span><strong data-unite="secondes">00</strong> s</span>
+        </div>
+      {% else %}
+        <h1>Bienvenue chez<br>les Lynx Eyes</h1>
+        <p class="infos">Le prochain match sera annoncé ici.</p>
+      {% endif %}
+      <div class="actions">
+        <a class="bouton bouton-grand" href="#">Je viens essayer</a>
+        <a class="bouton-contour" href="#">Suivre sur WhatsApp</a>
+      </div>
     </div>
   </section>
+
+  {% if dernier %}
+    <section class="conteneur">
+      <div class="dernier-resultat">
+        <div>
+          <h2>Dernier résultat · {{ dernier.date_heure|date:"j F" }}</h2>
+          <p class="score-final">
+            Lynx Eyes
+            <span class="{% if dernier.resultat == 'Victoire' %}gagne{% else %}perdu{% endif %}">{{ dernier.score_lynx }} – {{ dernier.score_adversaire }}</span>
+            {{ dernier.adversaire }}
+          </p>
+        </div>
+        <a class="lien-souligne" href="{% url 'club:matchs' %}">Voir tous les résultats →</a>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="bloc">
+    <div class="conteneur">
+      <div class="titre-ligne">
+        <h2>Choisis ta porte</h2>
+        <p>Supporter, joueur, parrain ou entreprise : chacun a sa place chez les Lynx.</p>
+      </div>
+      <div class="portes">
+        <article class="porte">
+          <span class="rang">01</span>
+          <h3>Suivre</h3>
+          <p>Matchs, résultats et coulisses, directement sur ton téléphone.</p>
+          <a class="lien-souligne" href="#">Rejoindre la chaîne WhatsApp →</a>
+        </article>
+        <article class="porte porte-mise-en-avant">
+          <span class="rang">02</span>
+          <h3>Jouer</h3>
+          <p>Réserve une séance d'essai avec l'équipe.</p>
+          <a class="bouton" href="#">Je viens essayer</a>
+        </article>
+        <article class="porte">
+          <span class="rang">03</span>
+          <h3>Soutenir</h3>
+          <p>Finance un besoin précis : une licence, une paire de chaussures, un déplacement.</p>
+          <a class="lien-souligne" href="#">Parrainer un besoin →</a>
+        </article>
+        <article class="porte">
+          <span class="rang">04</span>
+          <h3>S'associer</h3>
+          <p>Ton entreprise sur les maillots, les visuels de match et le site.</p>
+          <a class="lien-souligne" href="#">Devenir partenaire →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {% if joueurs %}
+    <section class="bloc bloc-sable">
+      <div class="conteneur">
+        <div class="titre-ligne">
+          <h2>L'effectif</h2>
+          <a class="lien-souligne" href="{% url 'club:equipe' %}">Voir toute l'équipe →</a>
+        </div>
+        <div class="defile-joueurs">
+          {% for joueur in joueurs %}
+            <article class="carte-joueur">
+              <div class="maillot">
+                <span class="numero">{{ joueur.numero }}</span>
+              </div>
+              <span class="nom">{{ joueur.prenom }} {{ joueur.nom }}</span>
+              <span class="details">{{ joueur.get_poste_display }}</span>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="bloc">
+    <div class="conteneur">
+      <h2>Le club en chiffres</h2>
+      <div class="chiffres-club">
+        {% for valeur, libelle in chiffres %}
+          <div>
+            <strong>{{ valeur }}</strong>
+            <span>{{ libelle }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <script src="{% static 'club/js/compte-a-rebours.js' %}" defer></script>
 {% endblock %}

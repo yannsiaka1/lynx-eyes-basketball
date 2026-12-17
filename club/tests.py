@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.test import TestCase
 from django.urls import reverse
@@ -39,3 +39,29 @@ class JoueurTests(TestCase):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "Paul Ngando")
         self.assertContains(reponse, "Joueur du mois")
+
+
+class AccueilTests(TestCase):
+    def test_accueil_sans_donnees(self):
+        reponse = self.client.get(reverse("club:accueil"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Le prochain match sera annoncé ici.")
+        self.assertNotContains(reponse, "Dernier résultat")
+
+    def test_accueil_avec_matchs(self):
+        maintenant = timezone.now()
+        Match.objects.create(adversaire="Douala Kings", date_heure=maintenant + timedelta(days=3), lieu="Salle A")
+        Match.objects.create(adversaire="Moungo Zone", date_heure=maintenant - timedelta(days=3), lieu="Salle A",
+                             score_lynx=85, score_adversaire=75)
+        Match.objects.create(adversaire="Wouri", date_heure=maintenant - timedelta(days=10), lieu="Salle B",
+                             score_lynx=60, score_adversaire=70)
+
+        reponse = self.client.get(reverse("club:accueil"))
+
+        self.assertContains(reponse, "Douala Kings")
+        self.assertContains(reponse, "data-debut=")
+        self.assertContains(reponse, "Moungo Zone")
+        self.assertEqual(reponse.context["dernier"].adversaire, "Moungo Zone")
+        chiffres = dict((libelle, valeur) for valeur, libelle in reponse.context["chiffres"])
+        self.assertEqual(chiffres["victoires"], 1)
+        self.assertEqual(chiffres["matchs joués"], 2)
