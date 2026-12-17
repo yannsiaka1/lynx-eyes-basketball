@@ -16,6 +16,11 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Dossier des données qui doivent survivre aux redéploiements : la base SQLite
+# et les photos envoyées depuis l'admin. En local, c'est le dossier du projet.
+# Chez l'hébergeur, DJANGO_DATA_DIR pointe vers le disque persistant (volume).
+DATA_DIR = Path(os.environ.get("DJANGO_DATA_DIR", BASE_DIR))
+
 
 def liste_depuis_env(nom, defaut=""):
     """Lit une variable d'environnement du type "a.com,b.com" et renvoie une liste."""
@@ -97,7 +102,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -157,7 +162,10 @@ STORAGES = {
 
 # Fichiers envoyés depuis l'admin (photos des joueurs, logos des partenaires)
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
+# En production, Django sert lui-même ces photos quand DJANGO_SERVE_MEDIA vaut 1.
+# Suffisant pour un site de club ; un service de stockage dédié prendra le relais si le trafic grandit.
+SERVE_MEDIA = DEBUG or os.environ.get("DJANGO_SERVE_MEDIA", "0") == "1"
 
 
 # Email

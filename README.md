@@ -53,7 +53,23 @@ python manage.py check --deploy
 
 `check --deploy` signale encore deux avertissements sur HSTS (sous-domaines et préchargement). Ils sont volontaires tant que l'adresse définitive et le HTTPS ne sont pas confirmés.
 
-Les photos envoyées depuis l'admin (`media/`) ne sont pas servies par WhiteNoise. Leur service se règlera avec le choix de l'hébergeur.
+Les photos envoyées depuis l'admin (`media/`) ne sont pas servies par WhiteNoise. Avec `DJANGO_SERVE_MEDIA=1`, Django les sert lui-même, ce qui suffit pour le trafic d'un site de club.
+
+### Sur Railway
+
+Le site est hébergé sur Railway, formule gratuite. Le fichier `railway.json` lance `scripts/demarrer.sh`, qui applique les migrations, rassemble les fichiers statiques et démarre le serveur gunicorn.
+
+La base SQLite et les photos vivent sur un volume Railway, branché sur `/data`. Sans volume, elles seraient effacées à chaque redéploiement. Variables à définir sur le service :
+
+| Variable | Valeur |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | une clé neuve |
+| `DJANGO_ALLOWED_HOSTS` | l'adresse en `.up.railway.app` du service |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | la même adresse, avec `https://` devant |
+| `DJANGO_DATA_DIR` | `/data` |
+| `DJANGO_SERVE_MEDIA` | `1` |
+
+En formule gratuite, le site s'endort après quelques minutes sans visite et met quelques secondes à se réveiller.
 
 ## Tests
 
