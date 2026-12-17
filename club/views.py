@@ -2,7 +2,7 @@ from django.db.models import F
 from django.shortcuts import render
 from django.utils import timezone
 
-from .models import Joueur, Match, MembreStaff
+from .models import EtapeHistoire, Joueur, Match, MembreStaff
 
 
 def accueil(request):
@@ -50,3 +50,10 @@ def equipe(request):
         "joueur_du_mois": joueurs.filter(joueur_du_mois=True).first(),
     }
     return render(request, "club/equipe.html", contexte)
+
+
+def club(request):
+    contexte = {
+        "etapes": EtapeHistoire.objects.all(),
+    }
+    return render(request, "club/club.html", contexte)

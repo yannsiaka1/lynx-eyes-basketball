@@ -671,3 +671,179 @@ a {
 .chiffres-club span {
   color: #3D4F66;
 }
+
+/* Page Le club */
+
+.chapeau {
+  max-width: 640px;
+  margin: 24px 0 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 48px;
+  align-items: start;
+}
+
+.deux-colonnes p {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #3D4F66;
+}
+
+.frise {
+  margin: 0;
+  padding: 0 0 0 24px;
+  list-style: none;
+  border-left: 3px solid var(--marine);
+}
+
+.frise li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 28px;
+}
+
+.frise li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -33px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--jaune);
+  border: 3px solid var(--marine);
+}
+
+.frise .annee {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gris-fonce);
+}
+
+.frise strong {
+  font-size: 22px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+
+.bloc-marine {
+  background: var(--marine);
+  color: var(--creme);
+}
+
+.valeurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.valeurs article {
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--marine-clair);
+}
+
+.valeurs h3 {
+  margin: 0 0 12px;
+  font-size: 40px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  color: var(--jaune);
+}
+
+.valeurs p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.petit-titre {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gris-fonce);
+}
+
+.horaires {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horaires li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--gris);
+  font-size: 18px;
+}
+
+.horaires span {
+  font-weight: 800;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 20px;
+  background: #EDE9DD;
+}
+
+.formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.formulaire input,
+.formulaire select,
+.formulaire textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--gris-fonce);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--marine);
+}
+
+.formulaire input:focus,
+.formulaire select:focus,
+.formulaire textarea:focus {
+  outline: 3px solid var(--jaune);
+  outline-offset: 1px;
+  border-color: var(--marine);
+}
+
+.formulaire .bouton {
+  align-self: flex-start;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.formulaire .note {
+  margin: 0;
+  font-size: 14px;
+  color: #3D4F66;
+}

@@ -25,6 +25,9 @@ Le site s'ouvre sur http://127.0.0.1:8000/. Pour saisir les matchs, les joueurs 
 | `/` | Accueil | Prochain match avec compte à rebours, dernier résultat, cinq joueurs, chiffres du club |
 | `/matchs/` | Matchs | Prochain match, calendrier et résultats |
 | `/equipe/` | Équipe | Staff, effectif, joueur du mois |
+| `/club/` | Le club | Présentation, histoire, valeurs, salle et entraînements, formulaire WhatsApp |
+
+Les informations du club (année de création, histoire, salle, numéro WhatsApp, liens) se remplissent dans l'admin, rubrique « Informations du club ». Il n'y a qu'une seule fiche. Les étapes de l'histoire et les entraînements ont leur propre rubrique. Le pied de page de toutes les pages reprend la salle, les horaires et les liens.
 
 ## Tests
 
