@@ -53,7 +53,8 @@
       <div class="grille-joueurs">
         {% for joueur in joueurs %}
           <article class="carte-joueur" data-groupe="{{ joueur.groupe }}">
-            <div class="maillot">
+            <div class="maillot{% if joueur.photo %} avec-photo{% endif %}">
+              {% if joueur.photo %}<img src="{{ joueur.photo.url }}" alt="{{ joueur.prenom }} {{ joueur.nom }}" loading="lazy">{% endif %}
               <span class="numero">{{ joueur.numero }}</span>
             </div>
             <span class="nom">{{ joueur.prenom }} {{ joueur.nom }}</span>
@@ -71,7 +72,8 @@
   {% if joueur_du_mois %}
     <section class="bloc">
       <div class="conteneur joueur-du-mois">
-        <div class="maillot grand">
+        <div class="maillot grand{% if joueur_du_mois.photo %} avec-photo{% endif %}">
+          {% if joueur_du_mois.photo %}<img src="{{ joueur_du_mois.photo.url }}" alt="{{ joueur_du_mois.prenom }} {{ joueur_du_mois.nom }}">{% endif %}
           <span class="numero">{{ joueur_du_mois.numero }}</span>
         </div>
         <div>

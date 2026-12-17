@@ -93,12 +93,14 @@
         {% if partenaires %}
           <ul class="liste-partenaires">
             {% for partenaire in partenaires %}
-              <li>
-                {% if partenaire.site_web %}
-                  <a href="{{ partenaire.site_web }}" target="_blank" rel="noopener">{{ partenaire.nom }}</a>
+              <li{% if partenaire.logo %} class="avec-logo"{% endif %}>
+                {% if partenaire.site_web %}<a href="{{ partenaire.site_web }}" target="_blank" rel="noopener">{% endif %}
+                {% if partenaire.logo %}
+                  <img src="{{ partenaire.logo.url }}" alt="{{ partenaire.nom }}" loading="lazy">
                 {% else %}
                   {{ partenaire.nom }}
                 {% endif %}
+                {% if partenaire.site_web %}</a>{% endif %}
               </li>
             {% endfor %}
           </ul>

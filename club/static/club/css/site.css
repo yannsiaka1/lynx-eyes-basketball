@@ -1064,3 +1064,44 @@ a {
 .carte-joueur[hidden] {
   display: none;
 }
+
+/* Photos des joueurs et logos des partenaires */
+
+.maillot.avec-photo {
+  overflow: hidden;
+}
+
+.maillot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Le numéro reste lisible par-dessus la photo */
+.maillot.avec-photo .numero {
+  z-index: 1;
+  text-shadow: 0 2px 12px rgba(7, 26, 51, 0.6);
+}
+
+.maillot.avec-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 33, 62, 0.55) 0%, rgba(11, 33, 62, 0) 45%);
+}
+
+.liste-partenaires li.avec-logo {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+}
+
+.liste-partenaires img {
+  display: block;
+  max-width: 160px;
+  max-height: 64px;
+  object-fit: contain;
+}

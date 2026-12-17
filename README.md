@@ -32,6 +32,8 @@ Les informations du club (année de création, histoire, salle, numéro WhatsApp
 
 Sur la page Soutenir, les montants se saisissent en FCFA dans l'admin. Pour faire avancer une jauge, modifiez « montant déjà reçu » directement dans la liste des besoins. Les boutons ouvrent WhatsApp avec un message déjà écrit quand le numéro du club est rempli, sinon ils mènent au formulaire de contact. Le site ne reçoit aucun paiement. Avant d'ajouter un parrain, demandez-lui sous quel nom il veut apparaître.
 
+Les photos des joueurs et les logos des partenaires s'envoient depuis l'admin. Ils sont rangés dans le dossier `media/`, qui n'est pas suivi par Git. Sans photo, la carte du joueur affiche son numéro, et sans logo, le partenaire est affiché par son nom. Les images demandent la bibliothèque Pillow, listée dans `requirements.txt`.
+
 ## Tests
 
 ```

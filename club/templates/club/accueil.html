@@ -99,7 +99,8 @@
         <div class="defile-joueurs">
           {% for joueur in joueurs %}
             <article class="carte-joueur">
-              <div class="maillot">
+              <div class="maillot{% if joueur.photo %} avec-photo{% endif %}">
+                {% if joueur.photo %}<img src="{{ joueur.photo.url }}" alt="{{ joueur.prenom }} {{ joueur.nom }}" loading="lazy">{% endif %}
                 <span class="numero">{{ joueur.numero }}</span>
               </div>
               <span class="nom">{{ joueur.prenom }} {{ joueur.nom }}</span>

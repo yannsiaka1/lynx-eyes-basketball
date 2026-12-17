@@ -60,6 +60,12 @@ class Joueur(models.Model):
     numero = models.PositiveSmallIntegerField("numéro de maillot")
     poste = models.CharField("poste", max_length=20, choices=POSTES)
     taille_cm = models.PositiveSmallIntegerField("taille (cm)", null=True, blank=True)
+    photo = models.ImageField(
+        "photo",
+        upload_to="joueurs/",
+        blank=True,
+        help_text="Une photo en hauteur, idéalement 600 × 800 pixels. Sans photo, la carte affiche le numéro.",
+    )
     date_naissance = models.DateField("date de naissance", null=True, blank=True)
     joueur_du_mois = models.BooleanField("joueur du mois", default=False)
 
@@ -226,6 +232,12 @@ class OffrePartenaire(models.Model):
 class Partenaire(models.Model):
     nom = models.CharField("nom", max_length=100)
     site_web = models.URLField("site web", blank=True)
+    logo = models.ImageField(
+        "logo",
+        upload_to="partenaires/",
+        blank=True,
+        help_text="De préférence sur fond transparent (PNG). Sans logo, le nom est affiché.",
+    )
     ordre = models.PositiveSmallIntegerField("ordre d'affichage", default=0)
 
     class Meta:

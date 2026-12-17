@@ -23,9 +23,13 @@ class MatchAdmin(admin.ModelAdmin):
 
 @admin.register(Joueur)
 class JoueurAdmin(admin.ModelAdmin):
-    list_display = ["numero", "prenom", "nom", "poste", "joueur_du_mois"]
+    list_display = ["numero", "prenom", "nom", "poste", "a_une_photo", "joueur_du_mois"]
     list_filter = ["poste", "joueur_du_mois"]
     search_fields = ["prenom", "nom"]
+
+    @admin.display(boolean=True, description="photo")
+    def a_une_photo(self, joueur):
+        return bool(joueur.photo)
 
 
 @admin.register(MembreStaff)
@@ -66,7 +70,11 @@ class OffrePartenaireAdmin(admin.ModelAdmin):
 
 @admin.register(Partenaire)
 class PartenaireAdmin(admin.ModelAdmin):
-    list_display = ["nom", "site_web", "ordre"]
+    list_display = ["nom", "site_web", "a_un_logo", "ordre"]
+
+    @admin.display(boolean=True, description="logo")
+    def a_un_logo(self, partenaire):
+        return bool(partenaire.logo)
 
 
 @admin.register(Parrain)
