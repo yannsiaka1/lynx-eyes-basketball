@@ -1,3 +1,4 @@
+import os
 import shutil
 import tempfile
 from datetime import date, time, timedelta
@@ -250,6 +251,8 @@ class ReglagesTests(TestCase):
             for nom, valeur in os.environ.items()
             if not nom.startswith("DJANGO_")
         }
+        # Par défaut, aucun fichier .env : le test ne dépend pas de la machine
+        env["DJANGO_ENV_FILE"] = os.path.join(str(settings.BASE_DIR), "fichier-absent.env")
         env.update(variables)
         env["DJANGO_SETTINGS_MODULE"] = "config.settings"
         code = (
@@ -288,6 +291,33 @@ class ReglagesTests(TestCase):
         self.assertEqual(reglages["hosts"], ["lynx.example.com", "www.lynx.example.com"])
         self.assertEqual(reglages["cle"], "une-vraie-cle-secrete-pour-le-test")
         self.assertTrue(reglages["cookies_securises"])
+
+    def test_le_fichier_env_fait_passer_en_production(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            chemin = os.path.join(dossier, ".env")
+            with open(chemin, "w", encoding="utf-8") as fichier:
+                fichier.write(
+                    "# commentaire ignoré\n"
+                    "\n"
+                    "DJANGO_SECRET_KEY=cle#avec=signes$speciaux\n"
+                    'DJANGO_ALLOWED_HOSTS="lynx.pythonanywhere.com"\n'
+                )
+            reglages = self.lire_reglages({"DJANGO_ENV_FILE": chemin})
+        self.assertFalse(reglages["debug"])
+        self.assertEqual(reglages["cle"], "cle#avec=signes$speciaux")
+        self.assertEqual(reglages["hosts"], ["lynx.pythonanywhere.com"])
+
+    def test_une_variable_d_environnement_l_emporte_sur_le_fichier_env(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            chemin = os.path.join(dossier, ".env")
+            with open(chemin, "w", encoding="utf-8") as fichier:
+                fichier.write("DJANGO_SECRET_KEY=cle-du-fichier\nDJANGO_ALLOWED_HOSTS=fichier.example.com\n")
+            reglages = self.lire_reglages({
+                "DJANGO_ENV_FILE": chemin,
+                "DJANGO_ALLOWED_HOSTS": "environnement.example.com",
+            })
+        self.assertEqual(reglages["cle"], "cle-du-fichier")
+        self.assertEqual(reglages["hosts"], ["environnement.example.com"])
 
     def test_en_production_les_photos_ne_sont_servies_que_sur_demande(self):
         reglages = self.lire_reglages({

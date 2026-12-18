@@ -16,6 +16,30 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def charger_fichier_env(chemin):
+    """Lit un fichier .env (lignes NOM=valeur) et complète les variables d'environnement.
+
+    Une variable déjà définie dans l'environnement garde sa valeur. Les lignes vides
+    et celles qui commencent par # sont ignorées. Sert chez les hébergeurs où l'on
+    ne peut pas définir de variables d'environnement, comme PythonAnywhere.
+    """
+    if not chemin.is_file():
+        return
+    for ligne in chemin.read_text(encoding="utf-8").splitlines():
+        ligne = ligne.strip()
+        if not ligne or ligne.startswith("#") or "=" not in ligne:
+            continue
+        nom, valeur = ligne.split("=", 1)
+        valeur = valeur.strip()
+        if len(valeur) >= 2 and valeur[0] == valeur[-1] and valeur[0] in "'\"":
+            valeur = valeur[1:-1]
+        os.environ.setdefault(nom.strip(), valeur)
+
+
+# Le fichier .env, s'il existe, est lu avant tout le reste. Il n'est jamais versionné.
+charger_fichier_env(Path(os.environ.get("DJANGO_ENV_FILE", BASE_DIR / ".env")))
+
 # Dossier des données qui doivent survivre aux redéploiements : la base SQLite
 # et les photos envoyées depuis l'admin. En local, c'est le dossier du projet.
 # Chez l'hébergeur, DJANGO_DATA_DIR pointe vers le disque persistant (volume).
