@@ -103,6 +103,27 @@ class AccueilTests(TestCase):
         self.assertEqual(chiffres["matchs joués"], 2)
 
 
+class GabaritCommunTests(TestCase):
+    def test_menu_marque_la_page_courante(self):
+        reponse = self.client.get(reverse("club:matchs"))
+        self.assertContains(reponse, 'href="%s" aria-current="page">Matchs' % reverse("club:matchs"))
+        self.assertNotContains(reponse, 'aria-current="page">Équipe')
+
+    def test_barre_du_haut_et_pied_de_page(self):
+        reponse = self.client.get(reverse("club:club"))
+        self.assertContains(reponse, 'aria-controls="menu-principal"')
+        self.assertContains(reponse, "club/img/ecusson.svg")
+        self.assertContains(reponse, "club/js/site.js")
+        self.assertContains(reponse, "Prêt à porter")
+        self.assertContains(reponse, "Retour en haut")
+
+    def test_accueil_reprend_le_bandeau_de_la_maquette(self):
+        reponse = self.client.get(reverse("club:accueil"))
+        self.assertContains(reponse, 'class="page-accueil"')
+        self.assertContains(reponse, 'class="hero-ecusson"')
+        self.assertContains(reponse, 'class="bouton-contour-fonce"', count=3)
+
+
 class PageClubTests(TestCase):
     def test_page_club_sans_infos(self):
         reponse = self.client.get(reverse("club:club"))

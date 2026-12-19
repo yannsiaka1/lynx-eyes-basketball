@@ -2,101 +2,131 @@
 {% load static %}
 
 {% block titre %}Accueil · Lynx Eyes Basketball{% endblock %}
+{% block classe_page %}page-accueil{% endblock %}
 
 {% block contenu %}
-  <section class="hero hero-accueil">
+  <section class="hero-accueil" aria-labelledby="titre-accueil">
     <div class="hero-fond" aria-hidden="true">
       <img src="{% static 'club/img/fond_salle.svg' %}" alt="">
     </div>
-    <div class="conteneur">
-      <p class="surtitre">Vois. Vise. Marque.</p>
-      {% if prochain %}
-        <p class="annonce">Prochain match · {{ prochain.date_heure|date:"l j F · H\hi" }}</p>
-        <h1>Lynx Eyes<br><span class="contre">contre</span><br>{{ prochain.adversaire }}</h1>
-        <p class="infos">{{ prochain.lieu }} · {% if prochain.domicile %}à domicile{% else %}à l'extérieur{% endif %}</p>
-        <div class="compte" role="timer" aria-label="Compte à rebours avant le match" data-debut="{{ prochain.date_heure|date:'c' }}">
-          <span class="compte-titre">Coup d'envoi dans</span>
-          <span><strong data-unite="jours">00</strong> j</span>
-          <span><strong data-unite="heures">00</strong> h</span>
-          <span><strong data-unite="minutes">00</strong> min</span>
-          <span><strong data-unite="secondes">00</strong> s</span>
-        </div>
-      {% else %}
-        <h1>Bienvenue chez<br>les Lynx Eyes</h1>
-        <p class="infos">Le prochain match sera annoncé ici.</p>
-      {% endif %}
-      <div class="actions">
-        <a class="bouton bouton-grand" href="{% url 'club:club' %}#contact">Je viens essayer</a>
-        {% if infos_club.lien_chaine_whatsapp %}
-          <a class="bouton-contour" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Suivre sur WhatsApp</a>
+
+    <div class="hero-grille">
+      <div class="hero-texte">
+        <p class="surtitre entree" style="--i: 0">Vois. Vise. Marque.</p>
+        {% if prochain %}
+          <div class="hero-affiche">
+            <p class="annonce entree" style="--i: 1">Prochain match · {{ prochain.date_heure|date:"l j F · H\hi" }}</p>
+            <h1 id="titre-accueil" class="entree" style="--i: 2">Lynx Eyes<br><span class="contre">contre</span><br>{{ prochain.adversaire }}</h1>
+            <p class="infos lieu entree" style="--i: 3">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+              {{ prochain.lieu }} · {% if prochain.domicile %}à domicile{% else %}à l'extérieur{% endif %}
+            </p>
+          </div>
+          <div class="compte entree" style="--i: 4" role="timer" aria-label="Compte à rebours avant le match" data-debut="{{ prochain.date_heure|date:'c' }}">
+            <span class="compte-titre">Coup d'envoi dans</span>
+            <span class="compte-unite"><strong data-unite="jours">00</strong> j</span>
+            <span class="compte-unite"><strong data-unite="heures">00</strong> h</span>
+            <span class="compte-unite"><strong data-unite="minutes">00</strong> min</span>
+            <span class="compte-unite"><strong data-unite="secondes">00</strong> s</span>
+          </div>
+        {% else %}
+          <h1 id="titre-accueil" class="entree" style="--i: 1">Bienvenue chez<br>les Lynx Eyes</h1>
+          <p class="infos entree" style="--i: 2">Le prochain match sera annoncé ici.</p>
         {% endif %}
+        <div class="actions entree" style="--i: 5">
+          <a class="bouton bouton-grand" href="{% url 'club:club' %}#contact">Je viens essayer <span class="fleche" aria-hidden="true">→</span></a>
+          {% if infos_club.lien_chaine_whatsapp %}
+            <a class="bouton-contour bouton-grand" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"/></svg>
+              Suivre sur WhatsApp</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hero-panneau" aria-hidden="true">
+        <svg class="hero-terrain" viewBox="0 0 600 720" preserveAspectRatio="xMidYMax slice">
+          <g fill="none" stroke="#33618F" stroke-width="2">
+            <path pathLength="1" d="M40 720 A260 260 0 0 1 560 720"/>
+            <path pathLength="1" d="M220 720 V470 H380 V720"/>
+            <circle pathLength="1" cx="300" cy="470" r="80"/>
+            <path pathLength="1" d="M262 690 H338"/>
+            <circle pathLength="1" cx="300" cy="672" r="14"/>
+          </g>
+        </svg>
+        <img class="hero-ecusson" src="{% static 'club/img/ecusson.svg' %}" alt="" width="400" height="520">
       </div>
     </div>
   </section>
 
   {% if dernier %}
-    <section class="conteneur">
-      <div class="dernier-resultat">
+    <section class="conteneur bloc-resultat" aria-labelledby="titre-resultat">
+      <div class="dernier-resultat" data-reveal>
         <div>
-          <h2>Dernier résultat · {{ dernier.date_heure|date:"j F" }}</h2>
+          <h2 id="titre-resultat">Dernier résultat · {{ dernier.date_heure|date:"j F" }}</h2>
           <p class="score-final">
             Lynx Eyes
             <span class="{% if dernier.resultat == 'Victoire' %}gagne{% else %}perdu{% endif %}">{{ dernier.score_lynx }} – {{ dernier.score_adversaire }}</span>
             {{ dernier.adversaire }}
           </p>
         </div>
-        <a class="lien-souligne" href="{% url 'club:matchs' %}">Voir tous les résultats →</a>
+        <a class="lien-souligne" href="{% url 'club:matchs' %}">Voir tous les résultats <span class="fleche" aria-hidden="true">→</span></a>
       </div>
     </section>
   {% endif %}
 
-  <section class="bloc">
+  <section class="bloc{% if dernier %} bloc-apres-resultat{% endif %}" aria-labelledby="titre-portes">
     <div class="conteneur">
-      <div class="titre-ligne">
-        <h2>Choisis ta porte</h2>
+      <div class="titre-ligne" data-reveal>
+        <div>
+          <h2 id="titre-portes">Choisis ta porte</h2>
+          <svg class="zebrures" aria-hidden="true" width="72" height="16" viewBox="0 0 72 16"><path d="M4 14 L18 2 M26 14 L40 2 M48 14 L62 2" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        </div>
         <p>Supporter, joueur, parrain ou entreprise : chacun a sa place chez les Lynx.</p>
       </div>
-      <div class="portes">
+      <div class="portes" data-reveal-groupe>
         <article class="porte">
           <span class="rang">01</span>
           <h3>Suivre</h3>
           <p>Matchs, résultats et coulisses, directement sur ton téléphone.</p>
           {% if infos_club.lien_chaine_whatsapp %}
-            <a class="lien-souligne" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Rejoindre la chaîne WhatsApp →</a>
+            <a class="bouton-contour-fonce" href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Rejoindre la chaîne <span class="fleche" aria-hidden="true">→</span></a>
           {% else %}
-            <a class="lien-souligne" href="{% url 'club:club' %}#contact">Nous écrire →</a>
+            <a class="bouton-contour-fonce" href="{% url 'club:club' %}#contact">Nous écrire <span class="fleche" aria-hidden="true">→</span></a>
           {% endif %}
         </article>
         <article class="porte porte-mise-en-avant">
           <span class="rang">02</span>
           <h3>Jouer</h3>
           <p>Réserve une séance d'essai avec l'équipe.</p>
-          <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer</a>
+          <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer <span class="fleche" aria-hidden="true">→</span></a>
         </article>
         <article class="porte">
           <span class="rang">03</span>
           <h3>Soutenir</h3>
           <p>Finance un besoin précis : une licence, une paire de chaussures, un déplacement.</p>
-          <a class="lien-souligne" href="{% url 'club:soutenir' %}">Parrainer un besoin →</a>
+          <a class="bouton-contour-fonce" href="{% url 'club:soutenir' %}">Parrainer un besoin <span class="fleche" aria-hidden="true">→</span></a>
         </article>
         <article class="porte">
           <span class="rang">04</span>
           <h3>S'associer</h3>
           <p>Ton entreprise sur les maillots, les visuels de match et le site.</p>
-          <a class="lien-souligne" href="{% url 'club:soutenir' %}#partenaires">Devenir partenaire →</a>
+          <a class="bouton-contour-fonce" href="{% url 'club:soutenir' %}#partenaires">Devenir partenaire <span class="fleche" aria-hidden="true">→</span></a>
         </article>
       </div>
     </div>
   </section>
 
   {% if joueurs %}
-    <section class="bloc bloc-sable">
+    <section class="bloc bloc-sable" aria-labelledby="titre-effectif">
       <div class="conteneur">
-        <div class="titre-ligne">
-          <h2>L'effectif</h2>
-          <a class="lien-souligne" href="{% url 'club:equipe' %}">Voir toute l'équipe →</a>
+        <div class="titre-ligne" data-reveal>
+          <div>
+            <h2 id="titre-effectif">L'effectif</h2>
+            <svg class="zebrures" aria-hidden="true" width="72" height="16" viewBox="0 0 72 16"><path d="M4 14 L18 2 M26 14 L40 2 M48 14 L62 2" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          </div>
+          <a class="lien-souligne" href="{% url 'club:equipe' %}">Voir toute l'équipe <span class="fleche" aria-hidden="true">→</span></a>
         </div>
-        <div class="defile-joueurs">
+        <div class="defile-joueurs" data-reveal-groupe>
           {% for joueur in joueurs %}
             <article class="carte-joueur">
               <div class="maillot{% if joueur.photo %} avec-photo{% endif %}">
@@ -112,13 +142,13 @@
     </section>
   {% endif %}
 
-  <section class="bloc">
+  <section class="bloc" aria-labelledby="titre-chiffres">
     <div class="conteneur">
-      <h2>Le club en chiffres</h2>
-      <div class="chiffres-club">
+      <h2 id="titre-chiffres" data-reveal>Le club en chiffres</h2>
+      <div class="chiffres-club" data-reveal-groupe>
         {% for valeur, libelle in chiffres %}
           <div>
-            <strong>{{ valeur }}</strong>
+            <strong data-compteur="{{ valeur }}">{{ valeur }}</strong>
             <span>{{ libelle }}</span>
           </div>
         {% endfor %}

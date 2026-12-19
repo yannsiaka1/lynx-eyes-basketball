@@ -34,6 +34,16 @@ Sur la page Soutenir, les montants se saisissent en FCFA dans l'admin. Pour fair
 
 Les photos des joueurs et les logos des partenaires s'envoient depuis l'admin. Ils sont rangés dans le dossier `media/`, qui n'est pas suivi par Git. Sans photo, la carte du joueur affiche son numéro, et sans logo, le partenaire est affiché par son nom. Les images demandent la bibliothèque Pillow, listée dans `requirements.txt`.
 
+## Style et animations
+
+Tout le style est dans `club/static/club/css/site.css`, rangé en dix parties annoncées en tête du fichier. Les valeurs communes (couleurs, espacements, arrondis, durées) sont des variables au début du fichier : changez-les là, pas dans les règles.
+
+- **Marges :** le contenu prend toute la largeur de l'écran, avec la même marge que le portfolio (`--marge`, de 20 à 88 px selon l'écran). Les espacements suivent une échelle de 8 px (`--espace-1` à `--espace-8`).
+- **Boutons :** trois sortes, toutes avec un contour et un changement au survol : `bouton` (jaune plein), `bouton-contour` (sur fond sombre) et `bouton-contour-fonce` (sur fond clair).
+- **Barre du haut :** elle reste collée en haut au défilement. Sous 1024 px, le menu passe dans un panneau plein écran ouvert par le bouton Menu.
+- **Écusson :** `club/static/club/img/ecusson.svg`, la version à contour rouge écarlate, sert de logo, d'icône d'onglet et d'image du bandeau d'accueil.
+- **Animations :** `club/static/club/js/site.js` fait apparaître en fondu les blocs marqués `data-reveal` (et un par un les enfants d'un `data-reveal-groupe`), et fait monter les chiffres marqués `data-compteur`. Les bandeaux s'animent au chargement avec la classe `entree`. Si le visiteur a demandé à réduire les animations sur son appareil, tout s'affiche sans mouvement, et sans JavaScript tout reste visible.
+
 ## Mise en ligne
 
 En local, rien ne change : sans réglage particulier, le site tourne en mode développement.

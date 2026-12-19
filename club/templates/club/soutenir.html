@@ -4,13 +4,13 @@
 {% block titre %}Soutenir · Lynx Eyes Basketball{% endblock %}
 
 {% block contenu %}
-  <section class="hero">
+  <section class="hero hero-page">
     <div class="conteneur">
-      <p class="surtitre">Soutenir et s'associer</p>
-      <h1>Fais grandir<br>les Lynx</h1>
-      <p class="chapeau">Chaque franc va à un besoin précis de l'équipe. Tu sais ce que tu finances, et on te dit quand c'est fait.</p>
+      <p class="surtitre entree" style="--i: 0">Soutenir et s'associer</p>
+      <h1 class="entree" style="--i: 1">Fais grandir<br>les Lynx</h1>
+      <p class="chapeau entree" style="--i: 2">Chaque franc va à un besoin précis de l'équipe. Tu sais ce que tu finances, et on te dit quand c'est fait.</p>
       {% if besoins_finances %}
-        <div class="chiffres">
+        <div class="chiffres entree" style="--i: 3">
           <div><strong>{{ besoins_finances }}</strong> besoin{{ besoins_finances|pluralize }} déjà financé{{ besoins_finances|pluralize }}{% if soutiens %} grâce à {{ soutiens }} personne{{ soutiens|pluralize }} et entreprise{{ soutiens|pluralize }}{% endif %}</div>
         </div>
       {% endif %}
@@ -19,10 +19,10 @@
 
   <section class="bloc" id="besoins">
     <div class="conteneur">
-      <h2>Parraine un besoin</h2>
-      <p class="intro">Tu peux financer un besoin en entier ou en partie. Les montants sont fixés avec le coach.</p>
+      <h2 data-reveal>Parraine un besoin</h2>
+      <p class="intro" data-reveal>Tu peux financer un besoin en entier ou en partie. Les montants sont fixés avec le coach.</p>
       {% if besoins %}
-        <div class="grille-besoins">
+        <div class="grille-besoins" data-reveal-groupe>
           {% for besoin in besoins %}
             <article class="carte-besoin{% if besoin.est_finance %} carte-besoin-finance{% endif %}">
               <h3>{{ besoin.titre }}</h3>
@@ -36,9 +36,9 @@
               </div>
               {% if not besoin.est_finance %}
                 {% if besoin.lien %}
-                  <a class="bouton" href="{{ besoin.lien }}" target="_blank" rel="noopener">Je parraine</a>
+                  <a class="bouton" href="{{ besoin.lien }}" target="_blank" rel="noopener">Je parraine <span class="fleche" aria-hidden="true">→</span></a>
                 {% else %}
-                  <a class="bouton" href="{% url 'club:club' %}#contact">Je parraine</a>
+                  <a class="bouton" href="{% url 'club:club' %}#contact">Je parraine <span class="fleche" aria-hidden="true">→</span></a>
                 {% endif %}
               {% endif %}
             </article>
@@ -52,7 +52,7 @@
 
   <section class="bloc bloc-sable">
     <div class="conteneur">
-      <ol class="etapes-soutien">
+      <ol class="etapes-soutien" data-reveal-groupe>
         <li><span class="rang">01</span><strong>Choisis</strong><span>Un besoin à parrainer ou une offre partenaire.</span></li>
         <li><span class="rang">02</span><strong>Écris-nous</strong><span>Le bouton ouvre WhatsApp avec un message déjà rempli.</span></li>
         <li><span class="rang">03</span><strong>On te remercie</strong><span>Ton soutien est annoncé sur la chaîne et sur le site.</span></li>
@@ -62,10 +62,10 @@
 
   <section class="bloc" id="partenaires">
     <div class="conteneur">
-      <h2>Devenir partenaire</h2>
-      <p class="intro">Pour les entreprises du Littoral qui veulent se montrer auprès des familles, des jeunes et des supporters du club.</p>
+      <h2 data-reveal>Devenir partenaire</h2>
+      <p class="intro" data-reveal>Pour les entreprises du Littoral qui veulent se montrer auprès des familles, des jeunes et des supporters du club.</p>
       {% if offres %}
-        <div class="grille-offres">
+        <div class="grille-offres" data-reveal-groupe>
           {% for offre in offres %}
             <article class="carte-offre{% if offre.mise_en_avant %} carte-offre-mise-en-avant{% endif %}">
               {% if offre.mise_en_avant %}<span class="badge-offre">Le plus choisi</span>{% endif %}
@@ -73,9 +73,9 @@
               <p class="prix">À partir de {{ offre.montant_minimum|fcfa }}</p>
               <p>{{ offre.avantages }}</p>
               {% if offre.lien %}
-                <a class="bouton" href="{{ offre.lien }}" target="_blank" rel="noopener">En parler sur WhatsApp</a>
+                <a class="bouton" href="{{ offre.lien }}" target="_blank" rel="noopener">En parler sur WhatsApp <span class="fleche" aria-hidden="true">→</span></a>
               {% else %}
-                <a class="bouton" href="{% url 'club:club' %}#contact">En parler avec le club</a>
+                <a class="bouton" href="{% url 'club:club' %}#contact">En parler avec le club <span class="fleche" aria-hidden="true">→</span></a>
               {% endif %}
             </article>
           {% endfor %}
@@ -89,9 +89,9 @@
   {% if partenaires or parrains %}
     <section class="bloc bloc-sable">
       <div class="conteneur">
-        <h2>Ils soutiennent les Lynx</h2>
+        <h2 data-reveal>Ils soutiennent les Lynx</h2>
         {% if partenaires %}
-          <ul class="liste-partenaires">
+          <ul class="liste-partenaires" data-reveal-groupe>
             {% for partenaire in partenaires %}
               <li{% if partenaire.logo %} class="avec-logo"{% endif %}>
                 {% if partenaire.site_web %}<a href="{{ partenaire.site_web }}" target="_blank" rel="noopener">{% endif %}
