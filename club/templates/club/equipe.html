@@ -4,24 +4,24 @@
 {% block titre %}Équipe · Lynx Eyes Basketball{% endblock %}
 
 {% block contenu %}
-  <section class="hero">
+  <section class="hero hero-page">
     <div class="conteneur">
-      <p class="surtitre">Saison 2026-2027</p>
-      <h1>L'équipe</h1>
-      <div class="chiffres">
-        <div><strong>{{ joueurs|length }}</strong> joueurs</div>
+      <p class="surtitre entree" style="--i: 0">Saison 2026-2027</p>
+      <h1 class="entree" style="--i: 1">L'équipe</h1>
+      <div class="chiffres entree" style="--i: 2">
+        <div><strong data-compteur="{{ joueurs|length }}">{{ joueurs|length }}</strong> joueurs</div>
         {% if age_moyen %}
-          <div><strong>{{ age_moyen }}</strong> ans d'âge moyen</div>
+          <div><strong data-compteur="{{ age_moyen }}">{{ age_moyen }}</strong> ans d'âge moyen</div>
         {% endif %}
-        <div><strong>{{ staff|length }}</strong> membres du staff</div>
+        <div><strong data-compteur="{{ staff|length }}">{{ staff|length }}</strong> membres du staff</div>
       </div>
     </div>
   </section>
 
   <section class="bloc">
     <div class="conteneur">
-      <h2>Le staff</h2>
-      <div class="grille-staff">
+      <h2 data-reveal>Le staff</h2>
+      <div class="grille-staff" data-reveal-groupe>
         {% for membre in staff %}
           <article class="carte-staff">
             <span class="role">{{ membre.role }}</span>
@@ -39,7 +39,7 @@
 
   <section class="bloc bloc-sable">
     <div class="conteneur">
-      <div class="titre-effectif">
+      <div class="titre-effectif" data-reveal>
         <h2>L'effectif</h2>
         {% if groupes|length > 1 %}
           <div class="filtres-poste" id="filtres-poste" role="group" aria-label="Filtrer par poste" hidden>
@@ -50,7 +50,7 @@
           </div>
         {% endif %}
       </div>
-      <div class="grille-joueurs">
+      <div class="grille-joueurs" data-reveal-groupe>
         {% for joueur in joueurs %}
           <article class="carte-joueur" data-groupe="{{ joueur.groupe }}">
             <div class="maillot{% if joueur.photo %} avec-photo{% endif %}">
@@ -71,7 +71,7 @@
 
   {% if joueur_du_mois %}
     <section class="bloc">
-      <div class="conteneur joueur-du-mois">
+      <div class="conteneur joueur-du-mois" data-reveal>
         <div class="maillot grand{% if joueur_du_mois.photo %} avec-photo{% endif %}">
           {% if joueur_du_mois.photo %}<img src="{{ joueur_du_mois.photo.url }}" alt="{{ joueur_du_mois.prenom }} {{ joueur_du_mois.nom }}">{% endif %}
           <span class="numero">{{ joueur_du_mois.numero }}</span>

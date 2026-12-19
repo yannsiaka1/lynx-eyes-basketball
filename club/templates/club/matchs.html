@@ -3,22 +3,22 @@
 {% block titre %}Matchs · Lynx Eyes Basketball{% endblock %}
 
 {% block contenu %}
-  <section class="hero">
+  <section class="hero hero-page">
     <div class="conteneur">
-      <p class="surtitre">Prochain match</p>
+      <p class="surtitre entree" style="--i: 0">Prochain match</p>
       {% if prochain %}
-        <h1>Lynx Eyes<br>contre {{ prochain.adversaire }}</h1>
-        <p class="infos">{{ prochain.date_heure|date:"l j F · H\hi" }} · {{ prochain.lieu }}</p>
+        <h1 class="entree" style="--i: 1">Lynx Eyes<br><span class="contre">contre</span><br>{{ prochain.adversaire }}</h1>
+        <p class="infos entree" style="--i: 2">{{ prochain.date_heure|date:"l j F · H\hi" }} · {{ prochain.lieu }}</p>
       {% else %}
-        <h1>Calendrier<br>à venir</h1>
+        <h1 class="entree" style="--i: 1">Calendrier<br>à venir</h1>
       {% endif %}
     </div>
   </section>
 
-  <section class="calendrier">
+  <section class="bloc calendrier">
     <div class="conteneur">
-      <h2>Calendrier et résultats</h2>
-      <ul class="liste-matchs">
+      <h2 data-reveal>Calendrier et résultats</h2>
+      <ul class="liste-matchs" data-reveal-groupe>
         {% for match in matchs %}
           <li class="ligne-match">
             <span class="date">{{ match.date_heure|date:"j M" }}</span>
@@ -35,7 +35,7 @@
             {% endif %}
           </li>
         {% empty %}
-          <li class="ligne-match">Aucun match pour l'instant.</li>
+          <li class="ligne-match ligne-vide">Aucun match pour l'instant.</li>
         {% endfor %}
       </ul>
     </div>

@@ -1,64 +1,115 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="sans-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}Lynx Eyes Basketball{% endblock %}</title>
+  <meta name="theme-color" content="#0B213E">
+  <link rel="icon" type="image/svg+xml" href="{% static 'club/img/ecusson.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
   <link rel="stylesheet" href="{% static 'club/css/site.css' %}">
+  <script>document.documentElement.classList.replace("sans-js", "avec-js");</script>
+  <script src="{% static 'club/js/site.js' %}" defer></script>
 </head>
-<body>
-  <header class="entete">
-    <div class="conteneur">
-      <a class="logo" href="{% url 'club:accueil' %}">Lynx Eyes</a>
-      <nav class="menu" aria-label="Menu principal">
-        <a href="{% url 'club:matchs' %}">Matchs</a>
-        <a href="{% url 'club:equipe' %}">Équipe</a>
-        <a href="{% url 'club:club' %}">Le club</a>
-        <a href="{% url 'club:soutenir' %}">Soutenir</a>
-      </nav>
-      <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer</a>
+<body class="{% block classe_page %}{% endblock %}">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete" id="entete">
+    <div class="conteneur entete-barre">
+      <a class="logo" href="{% url 'club:accueil' %}" aria-label="Lynx Eyes Basketball, accueil">
+        <img class="logo-ecusson" src="{% static 'club/img/ecusson.svg' %}" alt="" width="40" height="52">
+        <span class="logo-texte">
+          <span class="logo-nom">Lynx Eyes</span>
+          <span class="logo-sous-titre">Basketball · Littoral</span>
+        </span>
+      </a>
+
+      <button class="bouton-menu" type="button" aria-expanded="false" aria-controls="menu-principal">
+        <span class="bouton-menu-traits" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="bouton-menu-texte">Menu</span>
+      </button>
+
+      <div class="navigation" id="menu-principal">
+        {% with page=request.resolver_match.url_name %}
+          <nav class="menu" aria-label="Menu principal">
+            <a href="{% url 'club:matchs' %}"{% if page == 'matchs' %} aria-current="page"{% endif %}>Matchs</a>
+            <a href="{% url 'club:equipe' %}"{% if page == 'equipe' %} aria-current="page"{% endif %}>Équipe</a>
+            <a href="{% url 'club:club' %}"{% if page == 'club' %} aria-current="page"{% endif %}>Le club</a>
+            <a href="{% url 'club:soutenir' %}"{% if page == 'soutenir' %} aria-current="page"{% endif %}>Soutenir</a>
+          </nav>
+        {% endwith %}
+        <a class="bouton" href="{% url 'club:club' %}#contact">Je viens essayer <span class="fleche" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main id="contenu">
     {% block contenu %}{% endblock %}
   </main>
 
   <footer class="pied">
-    <div class="conteneur colonnes">
+    <div class="pied-fond" aria-hidden="true">
+      <img src="{% static 'club/img/fond_salle.svg' %}" alt="">
+    </div>
+
+    <div class="conteneur pied-appel" data-reveal>
       <div>
-        <p class="slogan">On voit le jeu<br>avant les autres.</p>
+        <p class="surtitre">Saison 2026-2027</p>
+        <h2 class="pied-appel-titre">Prêt à porter<br>le maillot ?</h2>
       </div>
-      <div>
-        <h2>Nous suivre</h2>
-        {% if infos_club.lien_chaine_whatsapp %}<a href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Chaîne WhatsApp</a>{% endif %}
-        {% if infos_club.lien_facebook %}<a href="{{ infos_club.lien_facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
-        <a href="{% url 'club:club' %}#contact">Nous écrire</a>
-      </div>
-      <div>
-        <h2>Salle et entraînements</h2>
-        {% if infos_club.salle %}
-          <span>{{ infos_club.salle }}, {{ infos_club.ville }}</span>
-        {% endif %}
-        {% for seance in entrainements %}
-          <span>{{ seance.get_jour_display }} {{ seance.heure_debut|time:"H\hi" }} – {{ seance.heure_fin|time:"H\hi" }}</span>
-        {% empty %}
-          <span>Horaires à venir</span>
-        {% endfor %}
-      </div>
-      <div>
-        <h2>Le club</h2>
-        <a href="{% url 'club:club' %}#histoire">Notre histoire</a>
-        <a href="{% url 'club:club' %}#salle">La salle</a>
-        <a href="{% url 'club:club' %}#contact">Contact</a>
+      <div class="actions">
+        <a class="bouton bouton-grand" href="{% url 'club:club' %}#contact">Je viens essayer <span class="fleche" aria-hidden="true">→</span></a>
+        <a class="bouton-contour bouton-grand" href="{% url 'club:soutenir' %}">Soutenir le club</a>
       </div>
     </div>
-    <div class="conteneur">
+
+    <div class="conteneur pied-colonnes">
+      <div class="pied-marque">
+        <img src="{% static 'club/img/ecusson.svg' %}" alt="Écusson Lynx Eyes Basketball" width="92" height="120" loading="lazy">
+        <p class="slogan">On voit le jeu<br>avant les autres.</p>
+        <p class="pied-texte">Club de basket de la deuxième division régionale du Littoral.</p>
+      </div>
+      <div class="pied-groupe">
+        <h2>Nous suivre</h2>
+        <ul>
+          {% if infos_club.lien_chaine_whatsapp %}<li><a href="{{ infos_club.lien_chaine_whatsapp }}" target="_blank" rel="noopener">Chaîne WhatsApp</a></li>{% endif %}
+          {% if infos_club.lien_facebook %}<li><a href="{{ infos_club.lien_facebook }}" target="_blank" rel="noopener">Facebook</a></li>{% endif %}
+          <li><a href="{% url 'club:club' %}#contact">Nous écrire</a></li>
+        </ul>
+      </div>
+      <div class="pied-groupe">
+        <h2>Salle et entraînements</h2>
+        <ul>
+          {% if infos_club.salle %}
+            <li>{{ infos_club.salle }}, {{ infos_club.ville }}</li>
+          {% endif %}
+          {% for seance in entrainements %}
+            <li>{{ seance.get_jour_display }} {{ seance.heure_debut|time:"H\hi" }} – {{ seance.heure_fin|time:"H\hi" }}</li>
+          {% empty %}
+            <li>Horaires à venir</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="pied-groupe">
+        <h2>Le site</h2>
+        <ul>
+          <li><a href="{% url 'club:matchs' %}">Matchs</a></li>
+          <li><a href="{% url 'club:equipe' %}">Équipe</a></li>
+          <li><a href="{% url 'club:club' %}#histoire">Notre histoire</a></li>
+          <li><a href="{% url 'club:soutenir' %}">Soutenir</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="conteneur pied-bas">
       <p class="copyright">© Lynx Eyes Basketball · Deuxième division régionale du Littoral</p>
+      <a class="retour-haut" href="#contenu">Retour en haut <span aria-hidden="true">↑</span></a>
+    </div>
+
+    <div class="conteneur">
       <div class="geant" aria-hidden="true">Lynx Eyes</div>
     </div>
   </footer>
